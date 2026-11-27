@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect, memo } from "react";
 import TaskContent from "./TaskContent.tsx";
-import React from "react";
 import { FinishedState } from "../Structure/TaskInterfaces.tsx";
 import {
   translateLastCompletedDatetime,

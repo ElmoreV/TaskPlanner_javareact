@@ -1,5 +1,5 @@
 //TaskContainer.tsx
-import { memo, useCallback } from "react";
+import { useCallback } from "react";
 
 import {
   deleteTaskV1Pure,

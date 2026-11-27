@@ -1,4 +1,4 @@
-import { memo, useCallback } from "react";
+import { useCallback } from "react";
 
 import Task from "../Tasks/Task.tsx";
 import {

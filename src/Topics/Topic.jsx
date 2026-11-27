@@ -1,6 +1,6 @@
 //Topic.js
 
-import { useState, useRef, useEffect, memo } from "react";
+import { useState, useRef, useEffect } from "react";
 import TopicContent from "../Topics/TopicContent";
 
 function getDropZone(e) {
