@@ -3,6 +3,9 @@ import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
 import postcssNormalize from "postcss-normalize";
 
+// flag to enable profiling
+const profiling = process.env.PROFILE === '1';
+
 export default defineConfig({
   plugins: [
     react(),
@@ -20,7 +23,31 @@ export default defineConfig({
     port: 3000,
     strictPort: true,
   },
+  resolve: {
+    alias: profiling
+      ? { 'react-dom/client': 'react-dom/profiling' }
+      : {},
+  },
   build: {
     outDir: "build",
+    sourcemap: profiling,
+    ...(profiling && {
+      rolldownOptions: {
+        output: {
+          keepNames: true,
+          minify: {
+            compress: {
+              keepNames: {
+                function: true,
+                class: true,
+              },
+            },
+            mangle: {
+              keepNames: true,
+            },
+          },
+        },
+      },
+    }),
   },
 });
