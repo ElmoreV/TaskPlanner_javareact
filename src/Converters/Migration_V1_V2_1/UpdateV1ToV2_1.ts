@@ -11,7 +11,6 @@ import {
   Task,
   Tag,
 } from "../../Structure/V2_types.ts";
-import {compareV}
 import { compareV1 } from "../../Structure/Comparison/compareV1.ts";
 
 

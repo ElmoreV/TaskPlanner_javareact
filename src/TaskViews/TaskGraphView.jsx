@@ -56,6 +56,14 @@ export default function TaskGraphView({
   const [camera, setCamera] = useState(INITIAL_CAMERA);
   const [selectedId, setSelectedId] = useState(null);
   const [isPanning, setIsPanning] = useState(false);
+  const [previousGraph, setPreviousGraph] = useState(graph);
+
+  if (previousGraph !== graph) {
+    setPreviousGraph(graph);
+    setSelectedId(null);
+    setIsPanning(false);
+  }
+
   const viewportRef = useRef(null);
   const dragRef = useRef(null);
   const instanceId = useId().replace(/:/g, "");
@@ -76,9 +84,7 @@ export default function TaskGraphView({
 
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
-    setSelectedId(null);
     dragRef.current = null;
-    setIsPanning(false);
     // The graph is immutable for a given tasks array. Refit on replacement data
     // and viewport resizing, rather than on selection or camera changes.
     const fit = () => {

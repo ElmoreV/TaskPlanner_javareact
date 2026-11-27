@@ -631,7 +631,7 @@ const sanitizeTopicOrderIndex = (
           topicId === topic.id ? [...acc, idx] : acc;
         let idcs = task.topics.reduce(reduceFn, []);
         if (!task.topicViewIndices) {
-          task.topicViewIndices = new Array();
+          task.topicViewIndices = [];
         }
         idcs.forEach((idx) => {
           task.topicViewIndices[idx] = nextOrderVal;

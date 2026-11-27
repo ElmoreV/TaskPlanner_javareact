@@ -9,8 +9,6 @@ export const convert_v0_to_v1 = (
   tasks: V0_Task[]
 ): [V1_Topic[], V1_Task[]] => {
   console.log("Old to new conversion");
-  let new_topics = [];
-  let new_tasks = [];
   let topics_table = { name: [], id: [] };
   /*
       // Recurse through topics
@@ -32,7 +30,7 @@ export const convert_v0_to_v1 = (
     });
     return new_topic;
   };
-  new_topics = topics.map((t) => {
+  let new_topics = topics.map((t) => {
     return recurse_topics(t);
   });
 
@@ -61,7 +59,7 @@ export const convert_v0_to_v1 = (
     // console.debug(t)
     return new_t;
   };
-  new_tasks = tasks.map((t) => handle_task(t));
+  let new_tasks = tasks.map((t) => handle_task(t));
   // console.debug(new_tasks)
   return [new_topics, new_tasks];
 };
@@ -71,8 +69,6 @@ export const convert_v1_to_v0 = (
   tasks: V1_Task[]
 ): [V0_Topic[], V0_Task[]] => {
   console.log("New to old conversion");
-  let old_topics = [];
-  let old_tasks = [];
   let topics_table = { name: [], id: [] };
   /*
       // Recurse through topics
@@ -94,7 +90,7 @@ export const convert_v1_to_v0 = (
     });
     return old_topic;
   };
-  old_topics = topics.map((t) => {
+  let old_topics = topics.map((t) => {
     return recurse_topics(t);
   });
 
@@ -123,7 +119,7 @@ export const convert_v1_to_v0 = (
     // console.debug(t)
     return old_t;
   };
-  old_tasks = tasks.map((t) => handle_task(t));
+  let old_tasks = tasks.map((t) => handle_task(t));
   // console.debug(old_tasks)
   return [old_topics, old_tasks];
 };

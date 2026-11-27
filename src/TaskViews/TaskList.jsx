@@ -273,9 +273,6 @@ const TaskList = (props) => {
         {showTopics()}
       </ul>
       <button onClick={() => testFunction()}>Test Function</button>
-      <button onClick={() => setNeedTransitiveUpdate(true)}>
-        Test ADG Update
-      </button>
     </div>
   );
 };

@@ -8,7 +8,7 @@ const translateLastCompletedDatetime = (lastCompletionDatetime) => {
   let days = Math.floor(timeDeltaInSeconds / 86400);
   let weeks = Math.floor(timeDeltaInSeconds / (86400 * 7));
   let months = Math.floor(timeDeltaInSeconds / (86400 * 30.42));
-  let timeDeltaString = "";
+  let timeDeltaString;
   if (timeDeltaInSeconds < 15) {
     timeDeltaString = "just now";
   } else if (timeDeltaInSeconds < 60) {
@@ -38,7 +38,7 @@ const translateTimeDifference = (dateTimeToCompare) => {
   let days = Math.floor(timeDeltaInSeconds / 86400);
   let weeks = Math.floor(timeDeltaInSeconds / (86400 * 7));
   let months = Math.floor(timeDeltaInSeconds / (86400 * 30.42));
-  let timeDeltaString = "";
+  let timeDeltaString;
   if (timeDeltaInSeconds > 0) {
     if (timeDeltaInSeconds < 15) {
       timeDeltaString = "just now";

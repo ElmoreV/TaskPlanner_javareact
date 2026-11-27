@@ -35,7 +35,7 @@ const ImportExport = (props) => {
 
   const fileInputRef = useRef(null); // reference to the file input element
   const fileNameRef = useRef(""); // filename without extension (after the last "." it's removed)
-  const fileNameRefComplete = useRef(""); // complete file name
+  const [fileNameComplete, setFileNameComplete] = useState(""); // complete file name
 
   const handleExportYAMLClick = () => {
     exportYAML(appData, fileNameRef, Version.V1);
@@ -104,7 +104,7 @@ const ImportExport = (props) => {
     if (file) {
       console.log(`Loading file / name ${file.name} / type ${file.type}.`);
       fileNameRef.current = file.name.substring(0, file.name.lastIndexOf("."));
-      fileNameRefComplete.current = file.name;
+      setFileNameComplete(file.name);
 
       const reader = new FileReader();
       reader.onload = (evt) => {
@@ -304,7 +304,7 @@ const ImportExport = (props) => {
           />
           <button onClick={handleBrowseClick}>Load file</button>
           <br />
-          <input type="text" value={fileNameRefComplete.current} readOnly />
+          <input type="text" value={fileNameComplete} readOnly />
           <br />
           {loadedAppDataHash
             ? mutatedSinceLoad

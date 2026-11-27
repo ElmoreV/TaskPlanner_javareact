@@ -54,6 +54,8 @@ const Task = (props) => {
   const unfolded_symbol = "v";
 
   if (taskFinishStatus === undefined) {
+    // TODO: implement something here
+    
   }
 
   const [isEditing, setIsEditing] = useState(false);
@@ -338,7 +340,7 @@ const Task = (props) => {
       outline: "dashed 2px", // border affects the total size of the element
     };
   }
-  let dueTimeStr: String | undefined = undefined;
+  let dueTimeStr: string | undefined = undefined;
   if (currentDueTime) {
     dueTimeStr = translateTimeDifference(currentDueTime);
     console.log("Due time str");
