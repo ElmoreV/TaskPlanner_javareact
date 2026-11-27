@@ -29,7 +29,7 @@ export default defineConfig({
       : {},
   },
   build: {
-    outDir: "build",
+    outDir: profiling? "build-profilie":"build",
     sourcemap: profiling,
     ...(profiling && {
       rolldownOptions: {
