@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, memo } from "react";
+import { useState, useRef, useEffect, memo, useMemo } from "react";
 import TaskContent from "./TaskContent.tsx";
 import { FinishedState } from "../Structure/TaskInterfaces.tsx";
 import {
@@ -6,6 +6,27 @@ import {
   translateTimeDifference,
 } from "./TaskHelperFuncs.js";
 import { convertDueDateNameToSeconds, getFutureDate } from "../Timing.ts";
+
+// Outside of component to prevent rerender
+const SELECTED_STYLE = {
+      outline: "dashed 2px", // border affects the total size of the element
+    };
+const UNSELECTED_STYLE = {};
+
+// Outside of component to prevent recreation during every rerender (improve memoization)
+// takes function like (e)=> do(e)
+// and returns: e.stopPropagation; do(e);
+const captureClick = (func) => {
+  const wrapper = (e) => {
+    if (func) {
+      e.stopPropagation();
+      return func();
+    }
+  };
+  return wrapper;
+};
+
+const captureClick1= captureClick(() =>{});
 
 const Task = (props) => {
   const {
@@ -60,7 +81,6 @@ const Task = (props) => {
   const [isEditing, setIsEditing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isDraggingAllowed, setIsDraggingAllowed] = useState(true);
-  let isDuplicateDragging = false;
 
   // let repeated = true
   const markTaskIrrelevant = () => {
@@ -79,15 +99,9 @@ const Task = (props) => {
     }
   };
 
-  const handleChange = (e) => {
-    console.info(e.target.value);
-    setTaskName(id, e.target.value);
-  };
+
 
   const handleDragStart = (e) => {
-    if (isDuplicateDragging) {
-      return;
-    }
     setIsDragging(true);
     e.dataTransfer.setData("Type", "Task");
     e.dataTransfer.setData("TaskId", id);
@@ -99,25 +113,20 @@ const Task = (props) => {
     // console.log(tasks)
   };
   const handleDragEnd = () => {
-    //TODO: how is this event still called when dropping duplicate?
-    if (isDuplicateDragging) {
-      return;
-    }
     console.info("Stop dragging task");
     setIsDragging(false);
   };
 
   const handleDuplicateDragStart = (e) => {
-    // How to prevent the normal drag to happen?
+    e.stopPropagation();
     setIsDragging(true);
-    isDuplicateDragging = true;
     e.dataTransfer.setData("Type", "TaskDuplicate");
     e.dataTransfer.setData("TaskId", id);
     console.info("Duplicate dragging task");
   };
 
-  const handleDuplicateDragEnd = () => {
-    isDuplicateDragging = false;
+  const handleDuplicateDragEnd = (e) => {
+    e.stopPropagation();
     console.info("Stop duplicate dragging task");
     setIsDragging(false);
   };
@@ -333,12 +342,7 @@ const Task = (props) => {
     class_str = "taskIncompleteParent";
   }
 
-  let selectStyle = {};
-  if (selected) {
-    selectStyle = {
-      outline: "dashed 2px", // border affects the total size of the element
-    };
-  }
+  let selectStyle = selected? SELECTED_STYLE : UNSELECTED_STYLE;
   let dueTimeStr: string | undefined = undefined;
   if (currentDueTime) {
     dueTimeStr = translateTimeDifference(currentDueTime);
@@ -358,20 +362,9 @@ const Task = (props) => {
     // TODO: set focus on text edit box
   };
 
-  const handleKeyDown = (event) => {
-    // Check if the Enter key was pressed
-    if (event.key === "Enter") {
-      // Call handleBlur or directly implement logic to finish editing
-      handleBlur();
-      // Prevents the form from being submitted if your input is part of one
-      event.preventDefault();
-    }
-  };
 
-  const handleBlur = () => {
-    setIsDraggingAllowed(true);
-    setIsEditing(false);
-  };
+
+
   const inputRef = useRef(null);
   useEffect(() => {
     if (isEditing && inputRef.current) {
@@ -380,15 +373,7 @@ const Task = (props) => {
     }
   }, [isEditing]); // Dependency array ensures this runs only when isEditing changes
 
-  const captureClick = (func) => {
-    const wrapper = (e) => {
-      if (func) {
-        e.stopPropagation();
-        return func();
-      }
-    };
-    return wrapper;
-  };
+
   const unselect = (func) => {
     const wrapper = (e) => {
       if (selected) {
@@ -415,12 +400,35 @@ const Task = (props) => {
           onDragOver: handleDragOver,
           onDragLeave: handleDragLeave,
         };
-  const textEditHandlers = {
+  const textEditHandlers = useMemo(() => {
+
+    const handleChange = (e) => {
+      console.info(e.target.value);
+      setTaskName(id, e.target.value);
+    };
+    const handleBlur =() => {
+      setIsDraggingAllowed(true);
+      setIsEditing(false);
+    };
+
+    const handleKeyDown = (event) => {
+      // Check if the Enter key was pressed
+      if (event.key === "Enter") {
+        // Call handleBlur or directly implement logic to finish editing
+        handleBlur();
+        // Prevents the form from being submitted if your input is part of one
+        event.preventDefault();
+      }
+    };
+
+    return {
     onChange: handleChange,
     onBlur: handleBlur,
     onKeyDown: handleKeyDown,
-    onClick: captureClick(() => {}),
-  };
+      onClick: captureClick1,
+    }
+  }, [setTaskName, id]);
+
   let selectHandlers = undefined;
   if (deleteFromSelection && addToSelection) {
     selectHandlers = selected
