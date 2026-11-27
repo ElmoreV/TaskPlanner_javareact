@@ -5,10 +5,10 @@ export const parseYAML = (YAMLstr: string) => {
   // - Name: '
   console.log("Parsing YAML");
   console.info(YAMLstr);
-  let res = YAML.parse(YAMLstr);
+  const res = YAML.parse(YAMLstr);
   console.info(res);
   let parsedTasks: V1_Task[] = [];
-  let importedTopics = [];
+  const importedTopics = [];
   const getFreeImportedTaskKey = () => {
     return (
       1 + parsedTasks.reduce((max_key, task) => Math.max(max_key, task.key), 0)
@@ -17,7 +17,7 @@ export const parseYAML = (YAMLstr: string) => {
   let usedKeys = [0];
 
   const getFreeImportedTopicKey = () => {
-    let max_id = 1 + Math.max(...usedKeys);
+    const max_id = 1 + Math.max(...usedKeys);
     usedKeys = usedKeys.concat(max_id);
     // console.log(max_id)
     return max_id;
@@ -25,7 +25,7 @@ export const parseYAML = (YAMLstr: string) => {
   const importNewTask = (name, superTopic) => {
     // TODO: check if a taskName already exists
     // And duplicates will be fused (add topics together)
-    let newTask = {
+    const newTask = {
       taskName: name,
       key: getFreeImportedTaskKey(),
       topics: [superTopic],
@@ -48,8 +48,8 @@ export const parseYAML = (YAMLstr: string) => {
     // }
     // let importedTopics = []
     console.debug("Enumerate properties");
-    for (var key in node) {
-      let newTopic: V1_Topic = {
+    for (const key in node) {
+      const newTopic: V1_Topic = {
         id: getFreeImportedTopicKey(),
         name: "Hello",
         unfolded: true,
@@ -59,7 +59,7 @@ export const parseYAML = (YAMLstr: string) => {
       console.debug("Key: ");
       console.debug(key);
       newTopic.name = key;
-      let val = node[key];
+      const val = node[key];
       console.debug("Val:");
       console.debug(val);
       if (typeof val === "string") {
@@ -71,7 +71,7 @@ export const parseYAML = (YAMLstr: string) => {
           // It's an empty task list, ignore
           console.debug("List found head");
           for (let i = 0; i < val.length; i++) {
-            let subnode = val[i];
+            const subnode = val[i];
             console.debug("Subnode is");
             console.debug(subnode);
             if (typeof subnode === "string") {
@@ -111,7 +111,7 @@ export const parseYAML = (YAMLstr: string) => {
     // console.log(newTopic)
     // return newTopic
   };
-  let parsedTopics = importNewTopic_r(res);
+  const parsedTopics = importNewTopic_r(res);
   console.debug("Result");
   console.debug(parsedTopics);
   console.debug(parsedTasks);

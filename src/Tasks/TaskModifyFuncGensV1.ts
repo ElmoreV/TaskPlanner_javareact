@@ -13,7 +13,7 @@ const getScheduleTaskV1 = (setTasks, tasks, id) => {
 const getToggleFoldTaskV1 = (setTasks, tasks) => {
   const toggleFold = (id) => {
     const newTasks = [...tasks];
-    let thisTask = newTasks.find((task) => task.id == id);
+    const thisTask = newTasks.find((task) => task.id == id);
     thisTask.unfolded = !thisTask.unfolded;
     setTasks(newTasks);
   };

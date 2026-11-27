@@ -63,7 +63,7 @@ const TaskContent = (props) => {
 //   console.debug(`Rendering TaskContent ${name}`);
   // let taskFinishStatus = FinishedState.Irrelevant;
   // let completed = (taskFinishStatus == Finished.Completed)
-  let styles = fancy ? fancyStyles : simpleStyles;
+  const styles = fancy ? fancyStyles : simpleStyles;
 
   // Applying dynamic class names based on the classStr prop
   const taskClassNames = [styles.task, styles[classStr]]

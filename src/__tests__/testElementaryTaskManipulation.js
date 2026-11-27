@@ -54,7 +54,7 @@ const tasks = [
   },
 ];
 console.log(`Node Version: ${process.version}`);
-var newTasks = structuredClone(tasks);
+let newTasks = structuredClone(tasks);
 const setTasks = (newTasksToSet) => {
   newTasks = newTasksToSet;
 };
@@ -76,18 +76,18 @@ const topics = [
     subtopics: [{ name: "Gamen", id: 21, unfolded: false, subtopics: [] }],
   },
 ];
-var newTopics = structuredClone(topics);
+let newTopics = structuredClone(topics);
 const setTopics = (newTopicsToSet) => {
   newTopics = newTopicsToSet;
 };
 
 it("generateTask_should_work", () => {
   //Arrange
-  let freshTasks = structuredClone(tasks);
-  let freshTopics = structuredClone(topics);
+  const freshTasks = structuredClone(tasks);
+  const freshTopics = structuredClone(topics);
   newTasks = structuredClone(tasks);
   newTopics = structuredClone(topics);
-  let expectedTasks = [
+  const expectedTasks = [
     {
       name: "Fiets repareren",
       id: 0,
@@ -144,7 +144,7 @@ it("generateTask_should_work", () => {
       weekOrderIndex: 0,
     },
   ];
-  let expectedTask = {
+  const expectedTask = {
     name: "New Task 6!",
     id: 6,
     topics: [],
@@ -158,18 +158,18 @@ it("generateTask_should_work", () => {
     weekOrderIndex: 0,
   };
   //Act
-  let newTask = generateEmptyTask(newTasks);
+  const newTask = generateEmptyTask(newTasks);
   //Assert
   expect(expectedTask).toEqual(newTask);
 });
 
 it("insertTaskIntoTopic_should_work", () => {
   //Arrange
-  let freshTasks = structuredClone(tasks);
-  let freshTopics = structuredClone(topics);
+  const freshTasks = structuredClone(tasks);
+  const freshTopics = structuredClone(topics);
   newTasks = structuredClone(tasks);
   newTopics = structuredClone(topics);
-  let expectedTasks = [
+  const expectedTasks = [
     {
       name: "Fiets repareren",
       id: 0,
@@ -224,11 +224,11 @@ it("insertTaskIntoTopic_should_work", () => {
 
 it("insertTaskIntoTopicInFront_should_work", () => {
   //Arrange
-  let freshTasks = structuredClone(tasks);
-  let freshTopics = structuredClone(topics);
+  const freshTasks = structuredClone(tasks);
+  const freshTopics = structuredClone(topics);
   newTasks = structuredClone(tasks);
   newTopics = structuredClone(topics);
-  let expectedTasks = [
+  const expectedTasks = [
     {
       name: "Fiets repareren",
       id: 0,
@@ -283,11 +283,11 @@ it("insertTaskIntoTopicInFront_should_work", () => {
 
 it("removeTaskFromTopic_should_work", () => {
   //Arrange
-  let freshTasks = structuredClone(tasks);
-  let freshTopics = structuredClone(topics);
+  const freshTasks = structuredClone(tasks);
+  const freshTopics = structuredClone(topics);
   newTasks = structuredClone(tasks);
   newTopics = structuredClone(topics);
-  let expectedTasks = [
+  const expectedTasks = [
     {
       name: "Fiets repareren",
       id: 0,

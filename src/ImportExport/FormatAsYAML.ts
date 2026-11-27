@@ -34,7 +34,7 @@ export const buildYAMLFromV1_r = (
   // console.log(subtopics)
   for (let i = 0; i < subtopics.length; i++) {
     // Add topic name as key
-    let topic = subtopics[i];
+    const topic = subtopics[i];
     if (indent_level == 0) {
       // console.log(subtopics)
       // console.log('@ indent level 0')
@@ -50,9 +50,9 @@ export const buildYAMLFromV1_r = (
       );
     }
     // Add all tasks in this subtopic to the YAML
-    let relevant_tasks = tasks.filter((t) => t.topics.includes(topic.id));
+    const relevant_tasks = tasks.filter((t) => t.topics.includes(topic.id));
     for (let j = 0; j < relevant_tasks.length; j++) {
-      let task = relevant_tasks[j];
+      const task = relevant_tasks[j];
       YAMLstr = YAMLstr.concat(
         " ".repeat(4 * (indent_level + 1)),
         `- '${task.name}'\n`

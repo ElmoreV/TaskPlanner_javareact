@@ -2,7 +2,7 @@ import { findTopicByTopicIdV1 } from "../ADG/FindItemsV1.ts";
 
 //Recursive function to handle all toggles
 const toggleFold_r = (topics, id) => {
-  for (let topic of topics) {
+  for (const topic of topics) {
     if (topic.id === id) {
       topic.unfolded = !topic.unfolded;
       return true;
@@ -50,7 +50,7 @@ export const unfoldAllTasksTopics = (appData) => {
   });
 
   // this is not idempotent
-  let newTopics = [...appData.topics];
+  const newTopics = [...appData.topics];
   newTopics.map((topic) => unfoldAll_r(topic, topic.id, true));
   return {
     ...appData,
@@ -63,7 +63,7 @@ const getUnfoldAll = (setTopics, topics) => {
   const unfoldAll = (topicId) => {
     console.log("inside unfoldall");
 
-    let newTopics = [...topics];
+    const newTopics = [...topics];
     newTopics.forEach((topic) => unfoldAll_r(topic, topicId, false));
     setTopics(newTopics);
   };
@@ -93,7 +93,7 @@ export const foldAllTasksTopics = (appData) => {
   });
 
   // this is not idempotent
-  let newTopics = [...appData.topics];
+  const newTopics = [...appData.topics];
   newTopics.map((topic) => foldAll_r(topic, topic.id, true));
   return {
     ...appData,
@@ -105,7 +105,7 @@ export const foldAllTasksTopics = (appData) => {
 const getFoldAll = (setTopics, topics) => {
   const foldAll = (topicId) => {
     console.log("inside foldall");
-    let newTopics = [...topics];
+    const newTopics = [...topics];
     newTopics.forEach((topic) => foldAll_r(topic, topicId, false));
     setTopics(newTopics);
   };

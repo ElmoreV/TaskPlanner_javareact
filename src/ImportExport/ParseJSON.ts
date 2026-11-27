@@ -6,8 +6,8 @@ export const parseJSON = (
   jsonStr: string,
   targetVersion: Version
 ): AppData | undefined => {
-  let importedData = JSON.parse(jsonStr);
+  const importedData = JSON.parse(jsonStr);
   // Imported task relationships are not checked for cycles.
-  let convertedAppData = convertAppdata(importedData, targetVersion);
+  const convertedAppData = convertAppdata(importedData, targetVersion);
   return convertedAppData;
 };

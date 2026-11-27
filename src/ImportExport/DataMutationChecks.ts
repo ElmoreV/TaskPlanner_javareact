@@ -17,7 +17,7 @@ import hash from "object-hash";
 export const calculateAppDataHash = (appData: AppData): string => {
   const appDataVersion = getVersionOfAppData(appData);
   if (appDataVersion === Version.V1) {
-    let appDataV1: AppDataV1 = appData as AppDataV1;
+    const appDataV1: AppDataV1 = appData as AppDataV1;
     const { taskHash, topicHash } = calculateV1Hash(
       appDataV1.tasks,
       appDataV1.topics
@@ -33,7 +33,7 @@ export const isAppDataChanged = (
   loadedAppDataHash: string | null,
   savedAppDataHash: string | null
 ) => {
-  let { mutatedSinceLoad, mutatedSinceSave } = mutatedAppDataSince(
+  const { mutatedSinceLoad, mutatedSinceSave } = mutatedAppDataSince(
     appDataHash,
     loadedAppDataHash,
     savedAppDataHash
@@ -77,7 +77,7 @@ export const calculateTaskV1Hash = (tasks: V1_Task[]): string => {
   // The tasks need to be sorted on id
   let newTasks: V1_Task[] = structuredClone(tasks);
   newTasks = sanitizeWeekOrderIndex2(newTasks);
-  let fixedTasks = newTasks
+  const fixedTasks = newTasks
     .sort((a, b) => a.id - b.id)
     .map((task) => {
       return {
@@ -92,7 +92,7 @@ export const calculateTaskV1Hash = (tasks: V1_Task[]): string => {
           task.thisWeek && task.weekOrderIndex > 0 ? task.weekOrderIndex : 0,
       };
     });
-  let taskHash = hash(fixedTasks);
+  const taskHash = hash(fixedTasks);
   console.log(`Calculated hash of tasks: ${taskHash}`);
   // The topics need to be sorted on id
   return taskHash;
@@ -103,9 +103,9 @@ export const calculateTopicV1Hash = (topics: V1_Topic[]): string => {
   // Topics: folded/unfolded
   // Otherwise everything is important?
   // The tasks need to be sorted on id
-  let newTopics: V1_Topic[] = structuredClone(topics);
+  const newTopics: V1_Topic[] = structuredClone(topics);
   const fixTopics = (topicList: V1_Topic[]) => {
-    let fixedTopicList = topicList
+    const fixedTopicList = topicList
       .sort((a, b) => a.id - b.id)
       .map((topic: V1_Topic) => {
         // return a new topic wihtout the unfolded
@@ -117,7 +117,7 @@ export const calculateTopicV1Hash = (topics: V1_Topic[]): string => {
       });
     return fixedTopicList;
   };
-  let topicHash = hash(fixTopics(newTopics));
+  const topicHash = hash(fixTopics(newTopics));
 
   console.log(`Calculated hash of topics: ${topicHash}`);
   // The topics need to be sorted on id

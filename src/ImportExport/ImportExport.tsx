@@ -18,7 +18,7 @@ const ImportExport = (props) => {
   console.debug("Rendering ImportExport");
   const { appData, setAppData, targetVersion } = props;
 
-  let curVersion = getVersionOfAppData(appData);
+  const curVersion = getVersionOfAppData(appData);
   console.log("Loaded version is " + versionToString(curVersion));
 
   const [selectedExportVersion, setSelectedExportVersion] = useState<Version>(
@@ -157,11 +157,11 @@ const ImportExport = (props) => {
     // const extensions = ['.json', '.md', '.yaml']
     const blobs = [jsonBlob, markdownBlob];
     const extensions = [".json", ".md"];
-    var a = document.createElement("a");
+    const a = document.createElement("a");
     a.setAttribute("download", null);
     a.style.display = "none";
     document.body.appendChild(a);
-    for (var i = 0; i < blobs.length; i++) {
+    for (let i = 0; i < blobs.length; i++) {
       a.download = getFilename(extensions[i]);
       a.href = URL.createObjectURL(blobs[i]);
       a.click();
@@ -172,7 +172,7 @@ const ImportExport = (props) => {
     setAppDataHash(calculateAppDataHash(appData));
   }
 
-  let hasChanges = isAppDataChanged(
+  const hasChanges = isAppDataChanged(
     appDataHash,
     loadedAppDataHash,
     savedAppDataHash
@@ -191,11 +191,11 @@ const ImportExport = (props) => {
       console.log(appDataHash);
       console.log(loadedAppDataHash);
       console.log(savedAppDataHash);
-      let newAppDataHash = calculateAppDataHash(appData);
+      const newAppDataHash = calculateAppDataHash(appData);
 
       console.log("Recalculated hash");
       console.log(newAppDataHash);
-      let hasChanges = isAppDataChanged(
+      const hasChanges = isAppDataChanged(
         newAppDataHash,
         loadedAppDataHash,
         savedAppDataHash

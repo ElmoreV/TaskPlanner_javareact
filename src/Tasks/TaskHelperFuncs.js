@@ -1,13 +1,13 @@
 const translateLastCompletedDatetime = (lastCompletionDatetime) => {
-  let now = new Date();
-  let lastFinished = new Date(lastCompletionDatetime);
+  const now = new Date();
+  const lastFinished = new Date(lastCompletionDatetime);
 
-  let timeDeltaInSeconds = Math.floor((now - lastFinished) / 1000);
-  let minutes = Math.floor(timeDeltaInSeconds / 60);
-  let hours = Math.floor(timeDeltaInSeconds / 3600);
-  let days = Math.floor(timeDeltaInSeconds / 86400);
-  let weeks = Math.floor(timeDeltaInSeconds / (86400 * 7));
-  let months = Math.floor(timeDeltaInSeconds / (86400 * 30.42));
+  const timeDeltaInSeconds = Math.floor((now - lastFinished) / 1000);
+  const minutes = Math.floor(timeDeltaInSeconds / 60);
+  const hours = Math.floor(timeDeltaInSeconds / 3600);
+  const days = Math.floor(timeDeltaInSeconds / 86400);
+  const weeks = Math.floor(timeDeltaInSeconds / (86400 * 7));
+  const months = Math.floor(timeDeltaInSeconds / (86400 * 30.42));
   let timeDeltaString;
   if (timeDeltaInSeconds < 15) {
     timeDeltaString = "just now";
@@ -29,8 +29,8 @@ const translateLastCompletedDatetime = (lastCompletionDatetime) => {
 };
 
 const translateTimeDifference = (dateTimeToCompare) => {
-  let now = new Date();
-  let compareTime = new Date(dateTimeToCompare);
+  const now = new Date();
+  const compareTime = new Date(dateTimeToCompare);
   let timeDeltaInSeconds = Math.floor((now - compareTime) / 1000);
   console.log(timeDeltaInSeconds);
   let minutes = Math.floor(timeDeltaInSeconds / 60);

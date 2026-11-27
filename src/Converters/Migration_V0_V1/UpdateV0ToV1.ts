@@ -9,7 +9,7 @@ export const convert_v0_to_v1 = (
   tasks: V0_Task[]
 ): [V1_Topic[], V1_Task[]] => {
   console.log("Old to new conversion");
-  let topics_table = { name: [], id: [] };
+  const topics_table = { name: [], id: [] };
   /*
       // Recurse through topics
       // for every topic, save it in the topics_table (topic_name, topic_id)
@@ -17,7 +17,7 @@ export const convert_v0_to_v1 = (
       // copy over topic.id and topic.unfolded
       */
   const recurse_topics = (subtopic: V0_Topic) => {
-    var new_topic = {
+    const new_topic = {
       name: subtopic.title,
       id: subtopic.id,
       unfolded: subtopic.unfolded,
@@ -30,7 +30,7 @@ export const convert_v0_to_v1 = (
     });
     return new_topic;
   };
-  let new_topics = topics.map((t) => {
+  const new_topics = topics.map((t) => {
     return recurse_topics(t);
   });
 
@@ -43,12 +43,12 @@ export const convert_v0_to_v1 = (
       */
   const get_topic_id = (tt) => {
     //idx= topics_table.name.findIndex(tt)
-    let idx = topics_table.name.findIndex((ttt) => ttt == tt);
+    const idx = topics_table.name.findIndex((ttt) => ttt == tt);
     return topics_table.id[idx];
     // return topics_table.id[idx]
   };
   const handle_task = (t) => {
-    let new_t = {
+    const new_t = {
       name: t.taskName,
       id: t.key,
       completed: t.completed,
@@ -59,7 +59,7 @@ export const convert_v0_to_v1 = (
     // console.debug(t)
     return new_t;
   };
-  let new_tasks = tasks.map((t) => handle_task(t));
+  const new_tasks = tasks.map((t) => handle_task(t));
   // console.debug(new_tasks)
   return [new_topics, new_tasks];
 };
@@ -69,7 +69,7 @@ export const convert_v1_to_v0 = (
   tasks: V1_Task[]
 ): [V0_Topic[], V0_Task[]] => {
   console.log("New to old conversion");
-  let topics_table = { name: [], id: [] };
+  const topics_table = { name: [], id: [] };
   /*
       // Recurse through topics
       // for every topic, save it in the topics_table (topic_name, topic_id)
@@ -77,7 +77,7 @@ export const convert_v1_to_v0 = (
       // copy over topic.id and topic.unfolded
       */
   const recurse_topics = (subtopic: V1_Topic) => {
-    var old_topic = {
+    const old_topic = {
       title: subtopic.name,
       id: subtopic.id,
       unfolded: subtopic.unfolded,
@@ -90,7 +90,7 @@ export const convert_v1_to_v0 = (
     });
     return old_topic;
   };
-  let old_topics = topics.map((t) => {
+  const old_topics = topics.map((t) => {
     return recurse_topics(t);
   });
 
@@ -103,12 +103,12 @@ export const convert_v1_to_v0 = (
       */
   const get_topic_name = (tt) => {
     //idx= topics_table.name.findIndex(tt)
-    let idx = topics_table.id.findIndex((ttt) => ttt == tt);
+    const idx = topics_table.id.findIndex((ttt) => ttt == tt);
     return topics_table.name[idx];
     // return topics_table.id[idx]
   };
   const handle_task = (t) => {
-    let old_t = {
+    const old_t = {
       taskName: t.name,
       key: t.id,
       completed: t.completed,
@@ -119,7 +119,7 @@ export const convert_v1_to_v0 = (
     // console.debug(t)
     return old_t;
   };
-  let old_tasks = tasks.map((t) => handle_task(t));
+  const old_tasks = tasks.map((t) => handle_task(t));
   // console.debug(old_tasks)
   return [old_topics, old_tasks];
 };

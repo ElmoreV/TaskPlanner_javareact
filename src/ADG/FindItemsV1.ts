@@ -2,13 +2,13 @@ import { V1_Task, V1_Topic } from "../Structure/V1_types";
 
 const findTopicByTopicIdV1R = (topics: V1_Topic[], topic_key: number) => {
   // console.debug(topics);
-  for (let topic of topics) {
+  for (const topic of topics) {
     // console.debug(topic.id);
     if (topic.id === topic_key) {
       // console.debug('Fount it!');
       return topic;
     }
-    let topic_res = findTopicByTopicIdV1R(topic.subtopics, topic_key);
+    const topic_res = findTopicByTopicIdV1R(topic.subtopics, topic_key);
     if (topic_res) {
       // console.debug('Bubble up');
       return topic_res;
@@ -27,13 +27,13 @@ const findSupertopicByTopicIdV1_r = (
 ): V1_Topic | null => {
   // For every subtopic, see if it matches the id
   // otherwise, search through the subtopics of the subtopic
-  for (let subtopic of topic.subtopics) {
+  for (const subtopic of topic.subtopics) {
     console.debug(subtopic.id);
     if (subtopic.id === subtopicId) {
       console.info("Found subtopic id in a topic");
       return topic;
     }
-    let topic_res = topic.subtopics
+    const topic_res = topic.subtopics
       .map((t) => findSupertopicByTopicIdV1_r(t, subtopicId))
       .filter((s) => s);
     console.debug(topic_res);
@@ -47,7 +47,7 @@ const findSupertopicByTopicIdV1_r = (
 const findSupertopicByTopicIdV1 = (topics: V1_Topic[], subtopic_id: number) => {
   // Assumptions: ids are unique
   // For all root topics,
-  let topic_res = topics
+  const topic_res = topics
     .map((topic) => findSupertopicByTopicIdV1_r(topic, subtopic_id))
     .filter((s) => s);
   console.debug(topic_res);
@@ -58,7 +58,7 @@ const findSupertopicByTopicIdV1 = (topics: V1_Topic[], subtopic_id: number) => {
 };
 
 const findSubtopicsByTopicIdV1 = (topics: V1_Topic[], topicId: number) => {
-  let topic = findTopicByTopicIdV1(topics, topicId);
+  const topic = findTopicByTopicIdV1(topics, topicId);
   return topic.subtopics;
 };
 
@@ -75,7 +75,7 @@ const findTopicsByTaskIdV1 = (
   topics: V1_Topic[],
   taskId: number
 ) => {
-  let task = findTaskByTaskIdV1(tasks, taskId);
+  const task = findTaskByTaskIdV1(tasks, taskId);
   topics = task.topics.map((topicId) => findTopicByTopicIdV1(topics, topicId));
   return topics;
 };
@@ -89,7 +89,7 @@ export const isTaskInSubTaskTree: (
   if (rootTaskId === taskIdToSearch) {
     return true;
   }
-  let rootTask = findTaskByTaskIdV1(tasks, rootTaskId);
+  const rootTask = findTaskByTaskIdV1(tasks, rootTaskId);
   if (rootTask === undefined) {
     console.warn(
       `Searched for task with id ${rootTaskId} but could not find it.`

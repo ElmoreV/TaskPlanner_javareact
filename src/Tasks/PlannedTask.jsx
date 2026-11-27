@@ -88,11 +88,11 @@ const PlannedTask = (props) => {
     e.preventDefault();
     e.target.setAttribute("draggedOver", false);
     console.info("drop");
-    var sourceTaskIds = [];
-    var sourceWeekOrderIndidces = [];
+    const sourceTaskIds = [];
+    const sourceWeekOrderIndidces = [];
 
-    var sourceTaskId = Number(e.dataTransfer.getData("taskId"));
-    var sourceWeekOrderIndex = Number(
+    const sourceTaskId = Number(e.dataTransfer.getData("taskId"));
+    const sourceWeekOrderIndex = Number(
       e.dataTransfer.getData("sourceWeekOrderIndex")
     );
     console.log(
@@ -224,7 +224,7 @@ const PlannedTask = (props) => {
   // note: this builds all paths for all topics, and just picks out this one
   // horribly wasteful, whenever this view slows down, look here.
   // and probably cache topicPaths at the start.
-  let topicPath = getTopicPathByTopicIdV1(topics, taskTopics[0]);
+  const topicPath = getTopicPathByTopicIdV1(topics, taskTopics[0]);
 
   // Put focus on text editor when editing is enabled
   const inputRef = useRef(null);

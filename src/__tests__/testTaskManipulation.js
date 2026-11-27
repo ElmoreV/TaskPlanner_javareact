@@ -41,7 +41,7 @@ const tasks = [
   },
 ];
 console.log(`Node Version: ${process.version}`);
-var newTasks = structuredClone(tasks);
+let newTasks = structuredClone(tasks);
 const setTasks = (newTasksToSet) => {
   newTasks = newTasksToSet;
 };
@@ -63,7 +63,7 @@ const topics = [
     subtopics: [{ name: "Gamen", id: 21, unfolded: false, subtopics: [] }],
   },
 ];
-var newTopics = structuredClone(topics);
+let newTopics = structuredClone(topics);
 const setTopics = (newTopicsToSet) => {
   newTopics = newTopicsToSet;
 };
@@ -74,11 +74,11 @@ const setAppData = ({ topics, tasks }) => {
 
 it("deleteTopic_invalid_topic_id", () => {
   //Arrange
-  let freshTasks = structuredClone(tasks);
-  let freshTopics = structuredClone(topics);
+  const freshTasks = structuredClone(tasks);
+  const freshTopics = structuredClone(topics);
   newTasks = structuredClone(tasks);
   newTopics = structuredClone(topics);
-  let invalidId = 240;
+  const invalidId = 240;
   //Act
   getDeleteTopic(setAppData, { topics: freshTopics, tasks: freshTasks }, invalidId)();
   expect(newTopics).toEqual(topics);
@@ -88,11 +88,11 @@ it("deleteTopic_invalid_topic_id", () => {
 //2. Call different functions
 it("deleteTopic_happy_path", () => {
   //Arrange
-  let freshTasks = structuredClone(tasks);
-  let freshTopics = structuredClone(topics);
+  const freshTasks = structuredClone(tasks);
+  const freshTopics = structuredClone(topics);
   newTasks = structuredClone(tasks);
   newTopics = structuredClone(topics);
-  let validId = 1;
+  const validId = 1;
   //Act
   getDeleteTopic(setAppData, { topics: freshTopics, tasks: freshTasks }, validId)();
   //Assert
@@ -121,7 +121,7 @@ import { getAddSubtopic } from "../ADG/ModifyFuncGeneratorsV1";
 
 it("addSubtopic_good", () => {
   //Arrange
-  let freshTopics = structuredClone(topics);
+  const freshTopics = structuredClone(topics);
   newTopics = structuredClone(topics);
   //Act
 
@@ -148,7 +148,7 @@ it("addSubtopic_good", () => {
 
 it("addSubtopic_invalidSupertopic", () => {
   //Arrange
-  let freshTopics = structuredClone(topics);
+  const freshTopics = structuredClone(topics);
   newTopics = structuredClone(topics);
   //Act
 

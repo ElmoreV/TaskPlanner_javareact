@@ -10,7 +10,7 @@ import {
 
 // Validates all rules of the V2 structures
 const validateV2Structure = (appData: AppDataV2): boolean => {
-  let messages: string[] = [];
+  const messages: string[] = [];
 
   Object.entries(appData.tagMap).forEach((entry) => {
     const [tagId, tag] = entry;

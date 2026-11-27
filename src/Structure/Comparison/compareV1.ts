@@ -18,12 +18,12 @@ export const compareV1 = (
     console.log("Topics are different lenghts");
     areEqual = false;
   }
-  let allTaskIds = tasksA.map((task) => task.id);
+  const allTaskIds = tasksA.map((task) => task.id);
 
   // Migrate this to the validators
   allTaskIds.forEach((taskId) => {
-    let refTask = tasksA.find((task) => task.id === taskId);
-    let reviewTask = tasksB.find((task) => task.id === taskId);
+    const refTask = tasksA.find((task) => task.id === taskId);
+    const reviewTask = tasksB.find((task) => task.id === taskId);
     if (reviewTask === undefined) {
       console.log("Task is missing: " + taskId);
       areEqual = false;
@@ -258,7 +258,7 @@ export const compareV1 = (
       // Recurse through all subtopics
       topicA.subtopics.forEach((subtopicA) => {
         // Find the corresponding subtopic in topicB
-        let subtopicB = topicB.subtopics.find(
+        const subtopicB = topicB.subtopics.find(
           (subtopicB) => subtopicB.id === subtopicA.id
         );
         if (subtopicB === undefined) {
@@ -272,7 +272,7 @@ export const compareV1 = (
     return areEqual;
   };
   topicsA.forEach((topicA) => {
-    let topicB = topicsB.find((topicB) => topicB.id === topicA.id);
+    const topicB = topicsB.find((topicB) => topicB.id === topicA.id);
     if (topicB === undefined) {
       console.log("Topic is missing: " + topicA.id);
       areEqual = false;

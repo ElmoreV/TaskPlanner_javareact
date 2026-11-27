@@ -174,16 +174,16 @@ const Task = (props) => {
     };
 
     // dragged task
-    var task_id = Number(e.dataTransfer.getData("TaskId"));
-    var oldTopicId = parseNumberData(e.dataTransfer.getData("TopicId"));
-    var oldSuperTaskId = parseNumberData(e.dataTransfer.getData("SuperTaskId"));
+    const task_id = Number(e.dataTransfer.getData("TaskId"));
+    const oldTopicId = parseNumberData(e.dataTransfer.getData("TopicId"));
+    const oldSuperTaskId = parseNumberData(e.dataTransfer.getData("SuperTaskId"));
     console.info(
       `Dropped task with id ${task_id} with old topic id ${oldTopicId}/ old supertask id ${oldSuperTaskId} on task (id:${id}) within topic with id ${currentTopicId}/ supertask with id ${currentSuperTaskId}`
     );
     console.info(selectedTasks);
-    let taskIds = [];
-    let oldTopicIds = [];
-    let oldSuperTaskIds = [];
+    const taskIds = [];
+    const oldTopicIds = [];
+    const oldSuperTaskIds = [];
     if (selectedTasks && selectedTasks.length > 0) {
       selectedTasks.forEach((st) => {
         console.info(
@@ -257,11 +257,11 @@ const Task = (props) => {
     if (!duplicateTask) {
       return;
     }
-    var taskId = Number(e.dataTransfer.getData("TaskId"));
+    const taskId = Number(e.dataTransfer.getData("TaskId"));
     console.info(
       `Duplicate dropped task with id ${taskId} on this topic with id ${currentTopicId}/the supertask with id ${currentSuperTaskId}`
     );
-    let taskIds = [];
+    const taskIds = [];
     taskIds.push(taskId);
     if (selectedTasks && selectedTasks.length > 0) {
       selectedTasks.forEach((st) => {
@@ -283,7 +283,7 @@ const Task = (props) => {
   const handleDrop = (e) => {
     e.preventDefault();
     console.info("Dropping on a task");
-    var type = e.dataTransfer.getData("Type");
+    const type = e.dataTransfer.getData("Type");
 
     if (type == "Task") {
       handleTaskDrop(e);
@@ -308,7 +308,7 @@ const Task = (props) => {
   };
 
   const onDueDateChange = (event) => {
-    let dueDateName = event.target.value;
+    const dueDateName = event.target.value;
     console.log("Setting due date");
     if (dueDateName === "noChange") {
       return;

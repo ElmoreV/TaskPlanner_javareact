@@ -40,7 +40,7 @@ const addTaskToSelection = (
   topicViewIndex,
   superTaskId
 ) => {
-  let newSelectedTasks = [...selectedTasks];
+  const newSelectedTasks = [...selectedTasks];
   newSelectedTasks.push(
     new SelectedCategoryTask(taskId, topicId, topicViewIndex, superTaskId)
   );

@@ -23,7 +23,7 @@ const TopicContent = (props) => {
   } = props;
   console.debug(`Rendering TopicContent ${name}`);
 
-  let styles = fancy ? fancyStyles : simpleStyles;
+  const styles = fancy ? fancyStyles : simpleStyles;
 
   return (
     <div

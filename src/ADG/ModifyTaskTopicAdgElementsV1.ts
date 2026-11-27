@@ -6,9 +6,9 @@ import { FinishedState } from "../Structure/TaskInterfaces.tsx";
 import { getFreeTaskIdV1 } from "../Topics/TopicHelperV1.ts";
 
 const generateEmptyTaskV1 = (tasks: V1_Task[]) => {
-  let newId = getFreeTaskIdV1(tasks);
+  const newId = getFreeTaskIdV1(tasks);
   console.debug(`Generate empty task ${newId}`);
-  let newTask = {
+  const newTask = {
     name: `New Task ${newId}!`,
     id: newId,
     topics: [],
@@ -26,7 +26,7 @@ const generateEmptyTaskV1 = (tasks: V1_Task[]) => {
 
 const addOrphanTasktoTaskListV1 = (tasks: V1_Task[], task: V1_Task) => {
   console.info(`Add task with id ${task.id} to tasks`);
-  let newTasks = [...tasks];
+  const newTasks = [...tasks];
   newTasks.push(task);
   return newTasks;
 };
@@ -50,13 +50,13 @@ const insertTaskInstanceIntoTopicV1 = (
   if (topicViewIndex === undefined) {
     topicViewIndex = 0;
   }
-  let newTasks = [...tasks];
+  const newTasks = [...tasks];
   // Find all tasks that are in the topic
-  let tasksInTopic = newTasks.filter((task) => task.topics.includes(topicId));
-  let thisTask = newTasks.find((task) => task.id === taskId);
+  const tasksInTopic = newTasks.filter((task) => task.topics.includes(topicId));
+  const thisTask = newTasks.find((task) => task.id === taskId);
   //Shift up all tasks at or above the topicOrderIndex
   tasksInTopic.forEach((taskInTopic) => {
-    let topicIdx = taskInTopic.topics.findIndex(
+    const topicIdx = taskInTopic.topics.findIndex(
       (taskTopicId) => topicId == taskTopicId
     );
     if (taskInTopic.topicViewIndices[topicIdx] >= topicViewIndex) {
@@ -84,8 +84,8 @@ const insertTaskInstanceIntoTaskV1 = (
   console.info(
     `Insert task instance with task.id: ${subTaskId} into (super)task with id: ${superTaskId}`
   );
-  let newTasks = [...tasks];
-  let superTask = newTasks.find((task) => task.id == superTaskId);
+  const newTasks = [...tasks];
+  const superTask = newTasks.find((task) => task.id == superTaskId);
   superTask?.subTaskIds.unshift(subTaskId);
   return newTasks;
 };
@@ -105,7 +105,7 @@ const insertTaskInstanceIntoTaskV1Idempotent = (
   console.info(
     `Insert task instance with task.id: ${subTaskId} into (super)task with id: ${superTaskId}`
   );
-  let superTask = tasks.find((task) => task.id == superTaskId);
+  const superTask = tasks.find((task) => task.id == superTaskId);
   if (superTask === undefined) {
     console.warn(`Supertask ${superTaskId} does not exist`);
     return tasks;
@@ -146,17 +146,17 @@ const removeTaskInstanceFromTopicV1 = (
     `Removing task instance with task.id: ${taskId} from topic with id: ${topicId}`
   );
 
-  let newTasks = [...tasks];
-  let tasksInTopic = newTasks.filter((task) => task.topics.includes(topicId));
-  let thisTask = newTasks.find((task) => task.id === taskId);
-  let topicIdIdx = thisTask.topics.findIndex(
+  const newTasks = [...tasks];
+  const tasksInTopic = newTasks.filter((task) => task.topics.includes(topicId));
+  const thisTask = newTasks.find((task) => task.id === taskId);
+  const topicIdIdx = thisTask.topics.findIndex(
     (taskTopicId) => taskTopicId === topicId
   );
-  let topicViewIndex = thisTask.topicViewIndices[topicIdIdx];
+  const topicViewIndex = thisTask.topicViewIndices[topicIdIdx];
 
   //Shift down all tasks at or above the topicOrderIndex
   tasksInTopic.forEach((taskInTopic) => {
-    let topicIdx = taskInTopic.topics.findIndex(
+    const topicIdx = taskInTopic.topics.findIndex(
       (taskTopicId) => topicId === taskTopicId
     );
     if (taskInTopic.topicViewIndices[topicIdx] > topicViewIndex) {
@@ -179,10 +179,10 @@ const removeTaskInstanceFromTaskV1 = (
     `Removing task instance with task.id: ${taskId} from task with id: ${superTaskId}`
   );
 
-  let newTasks = [...tasks];
-  let superTask = newTasks.find((task) => task.id === superTaskId);
+  const newTasks = [...tasks];
+  const superTask = newTasks.find((task) => task.id === superTaskId);
   // let subTask = newTasks.find((task) => (task.id === taskId))
-  let subTaskIdIdx = superTask.subTaskIds.findIndex(
+  const subTaskIdIdx = superTask.subTaskIds.findIndex(
     (subTaskId) => subTaskId === taskId
   );
 

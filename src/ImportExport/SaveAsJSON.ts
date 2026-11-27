@@ -10,7 +10,7 @@ export const exportJSON = (
   asVersion: Version
 ) => {
   // Export stored transitiveDueTime unchanged; it can be stale or absent.
-  let appDataConverted = convertAppdata(appData, asVersion);
+  const appDataConverted = convertAppdata(appData, asVersion);
 
   if (asVersion === Version.V1) {
     const appDataV1: AppDataV1 = appDataConverted as AppDataV1;
@@ -38,7 +38,7 @@ export const exportJSON = (
 };
 
 export const formatJSONfromV1 = (topics, tasks): string => {
-  let [new_topics, new_tasks] = [topics, tasks];
+  const [new_topics, new_tasks] = [topics, tasks];
   // Check if v0 format, or v1 format
   // if (inputVersion(new_topics, new_tasks) == 'v0') {
   //     console.log('Converting internal v0 format to v1');

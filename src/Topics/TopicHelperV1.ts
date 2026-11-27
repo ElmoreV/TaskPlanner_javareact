@@ -29,11 +29,11 @@ function isEqual(a, b) {
   if (a.length !== b.length) {
     return false;
   }
-  let map = new Map();
-  for (let elem of a) {
+  const map = new Map();
+  for (const elem of a) {
     map.set(elem, (map.get(elem) || 0) + 1);
   }
-  for (let elem of b) {
+  for (const elem of b) {
     if (!map.has(elem)) {
       return false;
     }
@@ -87,7 +87,7 @@ const isTaskInAnyTopicV1 = (task: V1_Task, topics: V1_Topic[]) => {
 };
 
 const getLargestTopicKeyV1 = (topic: V1_Topic) => {
-  let max_id = Math.max(
+  const max_id = Math.max(
     topic.id,
     topic.subtopics.reduce(
       (max_key, topic) => Math.max(max_key, getLargestTopicKeyV1(topic)),
@@ -97,7 +97,7 @@ const getLargestTopicKeyV1 = (topic: V1_Topic) => {
   return max_id;
 };
 const getFreeTopicKeyV1 = (topics: V1_Topic[]) => {
-  let max_id =
+  const max_id =
     1 +
     topics.reduce(
       (max_key, topic) => Math.max(max_key, getLargestTopicKeyV1(topic)),
@@ -114,7 +114,7 @@ const getTopicTree_by_name_V1_r = (topic: V1_Topic, topic_name: string) => {
     next_string = topic.name;
     found_topic_id = true;
   } else {
-    let strings = topic.subtopics
+    const strings = topic.subtopics
       .map((t) => getTopicTree_by_name_V1_r(t, topic_name))
       .filter((s) => s.length > 0);
     if (strings.length > 0) {
@@ -129,7 +129,7 @@ const getTopicTree_by_name_V1_r = (topic: V1_Topic, topic_name: string) => {
   }
 };
 const getTopicTree_by_name_V1 = (topics: V1_Topic[], topic_name: string) => {
-  let strings = topics
+  const strings = topics
     .map((t) => getTopicTree_by_name_V1_r(t, topic_name))
     .filter((s) => s.length > 0);
   if (strings.length > 0) {

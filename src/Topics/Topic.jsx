@@ -82,10 +82,10 @@ const Topic = (props) => {
   // }
 
   const handleTaskDrop = (e) => {
-    var task_id = Number(e.dataTransfer.getData("TaskId"));
-    var oldTopicName = e.dataTransfer.getData("TopicName");
-    var oldTopicId = Number(e.dataTransfer.getData("TopicId"));
-    var oldSuperTaskId = Number(e.dataTransfer.getData("SuperTaskId"));
+    const task_id = Number(e.dataTransfer.getData("TaskId"));
+    const oldTopicName = e.dataTransfer.getData("TopicName");
+    const oldTopicId = Number(e.dataTransfer.getData("TopicId"));
+    const oldSuperTaskId = Number(e.dataTransfer.getData("SuperTaskId"));
 
     console.debug(task_id);
 
@@ -95,9 +95,9 @@ const Topic = (props) => {
       `Dropped task with id ${task_id} with old topic id ${oldTopicId} on topic with id ${id}`
     );
 
-    let taskIds = [];
-    let oldTopicIds = [];
-    let oldSuperTaskIds = [];
+    const taskIds = [];
+    const oldTopicIds = [];
+    const oldSuperTaskIds = [];
 
     taskIds.push(task_id);
     oldTopicIds.push(oldTopicId);
@@ -122,11 +122,11 @@ const Topic = (props) => {
 
   const handleTaskDuplicateDrop = (e) => {
     //TODO:
-    var task_id = Number(e.dataTransfer.getData("TaskId"));
+    const task_id = Number(e.dataTransfer.getData("TaskId"));
     console.info(
       `Duplicate dropped task with id ${task_id} on this topic with id ${id}`
     );
-    let taskIds = [];
+    const taskIds = [];
     taskIds.push(task_id);
     if (selectedTasks && selectedTasks.length > 0) {
       selectedTasks.forEach((st) => {
@@ -141,21 +141,21 @@ const Topic = (props) => {
   };
 
   const dropTopicsBefore = (e) => {
-    let source_id = Number(e.dataTransfer.getData("id"));
+    const source_id = Number(e.dataTransfer.getData("id"));
     console.info(
       `Dropped topic with id ${source_id} on this topic with id ${id}`
     );
     moveTopicNextTo(source_id, id, "before");
   };
   const dropTopicsInside = (e) => {
-    let source_id = Number(e.dataTransfer.getData("id"));
+    const source_id = Number(e.dataTransfer.getData("id"));
     console.info(
       `Dropped topic with id ${source_id} on this topic with id ${id}`
     );
     moveTopic(source_id, id);
   };
   const dropTopicsAfter = (e) => {
-    let source_id = Number(e.dataTransfer.getData("id"));
+    const source_id = Number(e.dataTransfer.getData("id"));
     console.info(
       `Dropped topic with id ${source_id} on this topic with id ${id}`
     );
@@ -180,7 +180,7 @@ const Topic = (props) => {
     e.preventDefault();
     console.info("Drop on Topic");
     console.debug(e.target);
-    var type = e.dataTransfer.getData("Type");
+    const type = e.dataTransfer.getData("Type");
     console.info(type);
     if (type == "Task") {
       handleTaskDrop(e);
@@ -289,9 +289,9 @@ const Topic = (props) => {
   const handleMoveSelectionClick = (e) => {
     e.stopPropagation();
     console.log("Inside handle move selection click");
-    let taskIds = [];
-    let oldTopicIds = [];
-    let oldSuperTaskIds = [];
+    const taskIds = [];
+    const oldTopicIds = [];
+    const oldSuperTaskIds = [];
     console.log(selectedTasks);
     if (selectedTasks && selectedTasks.length > 0) {
       selectedTasks.forEach((st) => {

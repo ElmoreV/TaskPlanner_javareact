@@ -32,7 +32,7 @@ export const buildMarkdownFromV1Recursive = (
   // console.log(subtopics)
   for (let i = 0; i < subtopics.length; i++) {
     // Add topic name as key
-    let topic = subtopics[i];
+    const topic = subtopics[i];
     if (indent_level == 0) {
       // console.log(subtopics)
       // console.log('@ indent level 0')
@@ -49,10 +49,10 @@ export const buildMarkdownFromV1Recursive = (
       );
     }
     // Add all tasks in this subtopic to the Markdown
-    let relevant_tasks = tasks.filter((t) => t.topics.includes(topic.id));
+    const relevant_tasks = tasks.filter((t) => t.topics.includes(topic.id));
     for (let j = 0; j < relevant_tasks.length; j++) {
-      let task = relevant_tasks[j];
-      let completedSymbol = task.completed ? "[x]" : "[ ]";
+      const task = relevant_tasks[j];
+      const completedSymbol = task.completed ? "[x]" : "[ ]";
       MarkdownStr = MarkdownStr.concat(`- ${completedSymbol} ${task.name}\n`);
     }
     // Do the same for all the subtopics

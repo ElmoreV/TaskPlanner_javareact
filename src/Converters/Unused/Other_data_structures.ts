@@ -35,10 +35,10 @@ const convert_relational_to_topic_tasks = (
 const convert_topic_tasks_to_relational = (topics, tasks) => {
   //     // new_topic_tasks to relational
 
-  let topic_table = { id: [], name: [], unfolded: [] };
-  let topic_subtopic_table = { topic_id: [], subtopic_id: [] };
-  let task_table = { id: [], name: [], completed: [] }; //Done
-  let topic_task_table = { topic_id: [], task_id: [] };
+  const topic_table = { id: [], name: [], unfolded: [] };
+  const topic_subtopic_table = { topic_id: [], subtopic_id: [] };
+  const task_table = { id: [], name: [], completed: [] }; //Done
+  const topic_task_table = { topic_id: [], task_id: [] };
   tasks.map((t) => {
     task_table.id = task_table.id.concat(t.id);
     task_table.name = task_table.name.concat(t.name);
@@ -46,7 +46,7 @@ const convert_topic_tasks_to_relational = (topics, tasks) => {
   });
 
   const recurse_topics = (subtopic) => {
-    var new_topic = {
+    const new_topic = {
       name: subtopic.name,
       id: subtopic.id,
       // unfolded:subtopic.unfolded,
@@ -55,7 +55,7 @@ const convert_topic_tasks_to_relational = (topics, tasks) => {
     topic_table.name = topic_table.name.concat(subtopic.name);
     topic_table.id = topic_table.id.concat(subtopic.id);
     topic_table.unfolded = topic_table.unfolded.concat(subtopic.unfolded);
-    let subtopics = subtopic.subtopics.map((t) => {
+    const subtopics = subtopic.subtopics.map((t) => {
       return recurse_topics(t);
     });
     console.log(subtopics);
@@ -74,7 +74,7 @@ const convert_topic_tasks_to_relational = (topics, tasks) => {
     //idx= topics_table.name.findIndex(tt)
     console.debug(topic_name);
     console.debug(topic_table.name);
-    let idx = topic_table.name.findIndex((ttt) => ttt == topic_name);
+    const idx = topic_table.name.findIndex((ttt) => ttt == topic_name);
     return topic_table.id[idx];
     // return topics_table.id[idx]
   };

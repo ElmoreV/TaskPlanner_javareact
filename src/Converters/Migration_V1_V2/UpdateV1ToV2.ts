@@ -19,7 +19,7 @@ export const convert_v1_to_v2 = (
   topicsV1: V1_Topic[]
 ): AppDataV2 => {
   // Flatten the topics into a list of Tags
-  let newTagMap: TagMap = {};
+  const newTagMap: TagMap = {};
 
   console.log(topicsV1);
   const traverseTopics = (
@@ -45,7 +45,7 @@ export const convert_v1_to_v2 = (
   console.log(newTagMap);
   // Collects all flattened tasks,
   // this one is a doozy to convert.
-  let newTaskMap: TaskMap = {};
+  const newTaskMap: TaskMap = {};
   tasksV1.forEach((task) => {
     newTaskMap[task.id] = {
       id: task.id,
@@ -75,10 +75,10 @@ export const convert_v1_to_v2 = (
   // Collects all topics/tags in the Task
   // data and create a map with Task ordering
   // as given in topicViewIndices.
-  let newTagTasksMap: TagTasksMap = {};
+  const newTagTasksMap: TagTasksMap = {};
   // First collect all tasks for a given topic (v1)/tag (v2)
   // Then order them.
-  let inbetweenMap = {};
+  const inbetweenMap = {};
 
   // Store the relevant task in the right tag-'bucket'
   // and sort them
@@ -101,12 +101,12 @@ export const convert_v1_to_v2 = (
       });
     }
   });
-  for (let tagId of Object.keys(inbetweenMap)) {
+  for (const tagId of Object.keys(inbetweenMap)) {
     inbetweenMap[tagId].sort((a, b) => a.order - b.order);
   }
 
   // Loop through all tags, either extract the ids, or create an empty list.
-  for (let tagId of Object.keys(newTagMap)) {
+  for (const tagId of Object.keys(newTagMap)) {
     if (inbetweenMap[tagId]) {
       newTagTasksMap[tagId] = inbetweenMap[tagId].reduce(
         (acc: number[], curr) => {
@@ -149,15 +149,15 @@ export const convert_v2_to_v1 = (
 ): AppDataV1 => {
   //////////////////// Generate topics //////////////////
   // Step 1: find root topics
-  let rootTopics = Object.values(tagsV2)
+  const rootTopics = Object.values(tagsV2)
     .filter((tag) => tag.parentTagIds.length === 0)
     .map((tag) => tag.id);
   console.log(rootTopics);
   // if the
   // Step 2: Populate topic tree
   const generateTopicTree = (tagId: number) => {
-    let tag = tagsV2[tagId];
-    let topic: V1_Topic = {
+    const tag = tagsV2[tagId];
+    const topic: V1_Topic = {
       id: tag.id,
       name: tag.name,
       unfolded: tag.unfolded,
@@ -169,7 +169,7 @@ export const convert_v2_to_v1 = (
     return topic;
   };
 
-  let topicsV1: V1_Topic[] = rootTopics.map(generateTopicTree);
+  const topicsV1: V1_Topic[] = rootTopics.map(generateTopicTree);
 
   //////////////////// Generate tasks //////////////////
 
@@ -180,7 +180,7 @@ export const convert_v2_to_v1 = (
   // 2a. and topics
   // 2b. and topicViewIndices
 
-  let tasksV1: V1_Task[] = Object.values(tasksV2).map((task) => {
+  const tasksV1: V1_Task[] = Object.values(tasksV2).map((task) => {
     return {
       id: task.id,
       name: task.name,

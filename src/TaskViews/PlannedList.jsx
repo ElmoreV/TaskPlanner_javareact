@@ -142,7 +142,7 @@ const PlannedList = (props) => {
   }, []); // Empty dependency array means this effect runs once on mount
 
   const addTaskToSelection = (taskId, weekOrderIndex) => {
-    let newSelectedTasks = [...selectedTasks];
+    const newSelectedTasks = [...selectedTasks];
     newSelectedTasks.push(new SelectedPlannedTask(taskId, weekOrderIndex));
     setSelectedTasks(newSelectedTasks);
   };
@@ -172,7 +172,7 @@ const PlannedList = (props) => {
   };
 
   const copyListToClipboard = () => {
-    let taskList = tasks
+    const taskList = tasks
       .sort((taskA, taskB) => taskA.weekOrderIndex - taskB.weekOrderIndex)
       .reduce(
         (acc, task) =>

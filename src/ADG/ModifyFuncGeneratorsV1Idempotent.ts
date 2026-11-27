@@ -67,7 +67,7 @@ const moveTaskInstanceV1Pure = (
   // Adding to destination location (task or topic)
   if (targetLocation.type === "topic") {
     // If the task is already in the targetTopic, remove it
-    let taskTopics = newTasks.find((task) => task.id == taskId);
+    const taskTopics = newTasks.find((task) => task.id == taskId);
     if (
       taskTopics !== undefined &&
       taskTopics.topics.includes(targetLocation.topicId)
@@ -90,7 +90,7 @@ const moveTaskInstanceV1Pure = (
     );
   } else if (targetLocation.type === "task") {
     // If task already in target supertask, remove it
-    let superTask = newTasks.find(
+    const superTask = newTasks.find(
       (task) => task.id === targetLocation.superTaskId
     );
 
@@ -209,12 +209,12 @@ const moveTasksV1Pure = (
   }
 
   // go through all 'operations' 1-by-1
-  let indices = taskIds.map((_, idx) => idx);
+  const indices = taskIds.map((_, idx) => idx);
   if (insertAfterSubtask) {
     // to preserve order of selected tasks when inserting after
     indices.reverse();
   }
-  for (let idx of indices) {
+  for (const idx of indices) {
     const taskId = taskIds[idx];
     let sourceLocation: TaskInstanceLocation;
     if (sourceTopicIds[idx] !== undefined) {
@@ -226,7 +226,7 @@ const moveTasksV1Pure = (
       return tasks; //abort
     }
 
-    let result = moveTaskInstanceV1Pure(
+    const result = moveTaskInstanceV1Pure(
       newTasks,
       taskId,
       sourceLocation,
@@ -304,7 +304,7 @@ const duplicateTaskV1Pure = (
     } else if (targetSuperTaskId) {
       targetSuperTask = findTaskByTaskIdV1(newTasks, targetSuperTaskId);
       // Cycle prevention disabled for this added relationship too.
-      let moveAllowed = true; // !isTaskInSubTaskTree(
+      const moveAllowed = true; // !isTaskInSubTaskTree(
       //   newTasks,
       //   targetSuperTaskId,
       //   taskId
@@ -367,7 +367,7 @@ const addNewSubtaskV1Pure = (tasks: V1_Task[], superTaskId: number) => {
   if (superTask.subTaskIds == undefined) {
     superTask.subTaskIds = [];
   }
-  let newSubTask = generateEmptyTaskV1(newTasks);
+  const newSubTask = generateEmptyTaskV1(newTasks);
   newTasks = addOrphanTasktoTaskListV1(newTasks, newSubTask);
 
   newTasks = insertTaskInstanceIntoTaskV1Idempotent(
@@ -380,7 +380,7 @@ const addNewSubtaskV1Pure = (tasks: V1_Task[], superTaskId: number) => {
 };
 
 const deleteTaskV1Pure = (tasks: V1_Task[], id: number) => {
-  let newTasks = deleteEntireTaskV1(tasks, id);
+  const newTasks = deleteEntireTaskV1(tasks, id);
   return newTasks;
 };
 

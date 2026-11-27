@@ -73,12 +73,12 @@ const TaskList = (props) => {
   }, []); // Empty dependency array means this effect runs once on mount
 
   const handleFoldAll = () => {
-    let newAppData = foldAllTasksTopics(appData);
+    const newAppData = foldAllTasksTopics(appData);
     setAppData(newAppData);
   };
 
   const handleUnfoldAll = () => {
-    let newAppData = unfoldAllTasksTopics(appData);
+    const newAppData = unfoldAllTasksTopics(appData);
     setAppData(newAppData);
   };
 
@@ -198,10 +198,10 @@ const TaskList = (props) => {
     );
   };
 
-  let allSuperTasks = tasks.filter(
+  const allSuperTasks = tasks.filter(
     (task) => task.subTaskIds && task.subTaskIds.length > 0
   );
-  let allSubTaskIds = allSuperTasks.reduce((acc, task) => {
+  const allSubTaskIds = allSuperTasks.reduce((acc, task) => {
     acc = acc.concat(task.subTaskIds);
     return acc;
   }, []);
@@ -221,7 +221,7 @@ const TaskList = (props) => {
   // console.log(taskIdCount)
   // console.log(arr)
   const checkForDuplicateIds = (tasks) => {
-    let taskIdCount = new Array();
+    const taskIdCount = new Array();
     tasks.forEach((task, idx) =>
       taskIdCount[idx] ? (taskIdCount[idx] += 1) : (taskIdCount[idx] = 1)
     );

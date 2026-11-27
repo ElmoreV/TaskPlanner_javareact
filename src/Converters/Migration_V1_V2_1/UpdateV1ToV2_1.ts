@@ -20,7 +20,7 @@ export const convert_v1_to_v2_1 = (
   topicsV1: V1_Topic[]
 ): AppDataV2_1 => {
   // Flatten the topics into a list of Tags
-  let newTagMap: TagMap = {};
+  const newTagMap: TagMap = {};
 
   console.log(topicsV1);
   const traverseTopics = (
@@ -43,12 +43,12 @@ export const convert_v1_to_v2_1 = (
   };
   traverseTopics(topicsV1, undefined);
   // Now also add the root tags in order
-  let newRootTagIds: number[] = topicsV1.map((topic) => topic.id);
+  const newRootTagIds: number[] = topicsV1.map((topic) => topic.id);
 
   console.log(newTagMap);
   // Collects all flattened tasks,
   // this one is a doozy to convert.
-  let newTaskMap: TaskMap = {};
+  const newTaskMap: TaskMap = {};
   tasksV1.forEach((task) => {
     newTaskMap[task.id] = {
       id: task.id,
@@ -79,13 +79,13 @@ export const convert_v1_to_v2_1 = (
   // Collects all topics/tags in the Task
   // data and create a map with Task ordering
   // as given in topicViewIndices.
-  let newTagTasksMap: TagTasksMap = {};
+  const newTagTasksMap: TagTasksMap = {};
 
   // First collect all tasks for a given topic (v1)/tag (v2)
   // Then order them.
   // type of inbetweenMap = a map from topicId to {id:[taskId], order:number}
   type InbetweenMap = Record<number, Array<{ id: number; order: number }>>;
-  let inbetweenMap: InbetweenMap = {};
+  const inbetweenMap: InbetweenMap = {};
 
   // Store the relevant task in the right tag-'bucket'
   // and sort them
@@ -109,12 +109,12 @@ export const convert_v1_to_v2_1 = (
     }
   });
   // sort on the position of the task in the topic
-  for (let tagId of Object.keys(inbetweenMap)) {
+  for (const tagId of Object.keys(inbetweenMap)) {
     inbetweenMap[tagId].sort((a, b) => a.order - b.order);
   }
 
   // Loop through all tags, either extract the ids, or create an empty list.
-  for (let tagId of Object.keys(newTagMap)) {
+  for (const tagId of Object.keys(newTagMap)) {
     if (inbetweenMap[tagId]) {
       newTagTasksMap[tagId] = inbetweenMap[tagId].map((task) => task.id);
     } else {
@@ -138,14 +138,14 @@ export const convert_v1_to_v2_1 = (
   // so it's ordered on ID by default.
   // root task ids are any ids that are not in a topic/untagged, and aren't a subtask.
 
-  let taggedTaskIds: number[] = Object.values(newTagTasksMap).flat();
+  const taggedTaskIds: number[] = Object.values(newTagTasksMap).flat();
   const childTaskIds: number[] = [];
   Object.values(newTaskMap).forEach((task) => {
     task.childTaskIds.forEach((childtaskIds) => {
       childTaskIds.push(childtaskIds);
     });
   });
-  let newRootTaskIds = Object.values(newTaskMap)
+  const newRootTaskIds = Object.values(newTaskMap)
     .filter((task) => !taggedTaskIds.includes(task.id))
     .filter((task) => !childTaskIds.includes(task.id))
     .map((task) => task.id)
@@ -194,8 +194,8 @@ export const convert_v2_1_to_v1 = (
   // if the
   // Step 2: Populate topic tree
   const generateTopicTree = (tagId: number) => {
-    let tag = tagsV2[tagId];
-    let topic: V1_Topic = {
+    const tag = tagsV2[tagId];
+    const topic: V1_Topic = {
       id: tag.id,
       name: tag.name,
       unfolded: tag.unfolded,
@@ -207,7 +207,7 @@ export const convert_v2_1_to_v1 = (
     return topic;
   };
 
-  let topicsV1: V1_Topic[] = rootTopics.map(generateTopicTree);
+  const topicsV1: V1_Topic[] = rootTopics.map(generateTopicTree);
 
   //////////////////// Generate tasks //////////////////
 
@@ -219,7 +219,7 @@ export const convert_v2_1_to_v1 = (
   // 2b. and topicViewIndices
   // ignore rootTaskIdsV2_1 since V1 does not support it.
 
-  let tasksV1: V1_Task[] = Object.values(tasksV2).map((task) => {
+  const tasksV1: V1_Task[] = Object.values(tasksV2).map((task) => {
     return {
       id: task.id,
       name: task.name,

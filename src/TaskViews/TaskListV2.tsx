@@ -48,7 +48,7 @@ const TaskListV2 = (props: TaskListPropsV2) => {
     // 1. Find all tasks that are not tagged
     // 2. Find all of those that are 'root' tasks (no supertasks)
     // 2. Show them (and their subtasks)
-    let taggedTaskIds = new Set<number>();
+    const taggedTaskIds = new Set<number>();
     for (const tagId in tagTasksMap) {
       const taskIds = tagTasksMap[tagId];
       taskIds.forEach((tid) => taggedTaskIds.add(tid));

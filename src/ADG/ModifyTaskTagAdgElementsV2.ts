@@ -6,9 +6,9 @@ import { FinishedState } from "../Structure/TaskInterfaces.tsx";
 import { getFreeTaskIdV2 } from "../Tags/TagHelperV2.ts";
 
 const generateEmptyTaskV2 = (tasks: TaskMap) => {
-  let newId = getFreeTaskIdV2(tasks);
+  const newId = getFreeTaskIdV2(tasks);
   console.debug(`Generate empty task ${newId}`);
-  let newTask: Task = {
+  const newTask: Task = {
     id: newId,
     name: `New Task ${newId}!`,
     finishStatus: FinishedState.NotFinished,
@@ -28,7 +28,7 @@ const generateEmptyTaskV2 = (tasks: TaskMap) => {
 // otherwise it will overwrite the existing task
 const addOrphanTasktoTaskListV2 = (taskMap: TaskMap, task: Task) => {
   console.info(`Add task with id ${task.id} to tasks`);
-  let newTaskMap = { ...taskMap };
+  const newTaskMap = { ...taskMap };
   newTaskMap[task.id] = task;
   return newTaskMap;
 };
@@ -51,8 +51,8 @@ const insertTaskInstanceIntoTagV2 = (
   if (tagOrderIndex === undefined) {
     tagOrderIndex = 0;
   }
-  let newTagTaskMap = { ...tagTaskMap };
-  let tasksInTag = newTagTaskMap[tagId];
+  const newTagTaskMap = { ...tagTaskMap };
+  const tasksInTag = newTagTaskMap[tagId];
   // Insert the task at the right position
   tasksInTag.splice(tagOrderIndex, 0, taskId);
   return newTagTaskMap;
@@ -71,9 +71,9 @@ const insertTaskInstanceIntoTaskV2 = (
   console.info(
     `Insert task instance with task.id: ${subTaskId} into (super)task with id: ${superTaskId}`
   );
-  let newTaskMap = { ...taskMap };
-  let superTask = newTaskMap[superTaskId];
-  let subTask = newTaskMap[subTaskId];
+  const newTaskMap = { ...taskMap };
+  const superTask = newTaskMap[superTaskId];
+  const subTask = newTaskMap[subTaskId];
   // Note: push will always add element at the end
   superTask.childTaskIds.push(subTaskId);
   subTask.parentTaskIds.push(superTaskId);
@@ -90,9 +90,9 @@ const removeTaskInstanceFromTagV2 = (
   console.info(
     `Removing task instance with task.id: ${taskId} from topic with id: ${tagId}`
   );
-  let newTagTaskMap = { ...tagTaskMap };
-  let taskIdList = newTagTaskMap[tagId];
-  let newTaskIdList = taskIdList.filter((taskId) => taskId !== taskId);
+  const newTagTaskMap = { ...tagTaskMap };
+  const taskIdList = newTagTaskMap[tagId];
+  const newTaskIdList = taskIdList.filter((taskId) => taskId !== taskId);
   newTagTaskMap[tagId] = newTaskIdList;
   return newTagTaskMap;
 };
@@ -106,9 +106,9 @@ const removeTaskInstanceFromTaskV2 = (
   console.debug(
     `Removing task instance with task.id: ${taskId} from task with id: ${superTaskId}`
   );
-  let newTaskMap = { ...taskMap };
-  let superTask = newTaskMap[superTaskId];
-  let subTask = newTaskMap[taskId];
+  const newTaskMap = { ...taskMap };
+  const superTask = newTaskMap[superTaskId];
+  const subTask = newTaskMap[taskId];
   superTask.childTaskIds = superTask.childTaskIds.filter(
     (childTaskId) => childTaskId !== taskId
   );
@@ -124,17 +124,17 @@ const deleteEntireTaskV2 = (
   tagTasksMap: TagTasksMap,
   taskId: number
 ) => {
-  let newTaskMap = { ...taskMap };
-  let taskToDelete = newTaskMap[taskId];
+  const newTaskMap = { ...taskMap };
+  const taskToDelete = newTaskMap[taskId];
   // Remove this id from child tasks and parent tasks
   taskToDelete.childTaskIds.forEach((childTaskId) => {
-    let childTask = newTaskMap[childTaskId];
+    const childTask = newTaskMap[childTaskId];
     childTask.parentTaskIds = childTask.parentTaskIds.filter(
       (parentTaskId) => parentTaskId !== taskId
     );
   });
   taskToDelete.parentTaskIds.forEach((parentTaskId) => {
-    let parentTask = newTaskMap[parentTaskId];
+    const parentTask = newTaskMap[parentTaskId];
     parentTask.childTaskIds = parentTask.childTaskIds.filter(
       (childTaskId) => childTaskId !== taskId
     );
@@ -143,9 +143,9 @@ const deleteEntireTaskV2 = (
   delete newTaskMap[taskId];
 
   // Remove this id from the tagTaskMap
-  let newTagTasksMap = { ...tagTasksMap };
+  const newTagTasksMap = { ...tagTasksMap };
   Object.entries(newTagTasksMap).forEach(([tagId, taskIds]) => {
-    let newTaskIds = taskIds.filter((curTaskId) => curTaskId !== taskId);
+    const newTaskIds = taskIds.filter((curTaskId) => curTaskId !== taskId);
     newTagTasksMap[tagId] = newTaskIds;
   });
   return { newTaskMap, newTagTasksMap };

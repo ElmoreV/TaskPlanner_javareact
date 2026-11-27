@@ -84,8 +84,8 @@ const getMoveTasks = (
 
     // go through all 'operations' 1-by-1
     taskIds.forEach((taskId, idx) => {
-      let sourceTopicId = sourceTopicIds[idx];
-      let sourceTaskId = sourceTaskIds[idx];
+      const sourceTopicId = sourceTopicIds[idx];
+      const sourceTaskId = sourceTaskIds[idx];
       let moveAllowed = true;
       if (targetTaskId) {
         // Wrong direction for cycle prevention; failure only logs a warning.
@@ -121,7 +121,7 @@ const getMoveTasks = (
       // Adding to destination location (task or topic)
       if (targetTopicId) {
         // If the task is already in the targetTopic, remove it
-        let taskTopics = newTasks.find((task) => task.id == taskId);
+        const taskTopics = newTasks.find((task) => task.id == taskId);
         if (taskTopics.topics.includes(targetTopicId)) {
           console.info(`Task ${taskId} is already in topic ${targetTopicId}`);
 
@@ -140,7 +140,7 @@ const getMoveTasks = (
       } else if (targetTaskId) {
         // If task already in target supertask, remove it
         if (moveAllowed) {
-          let superTask = newTasks.find((task) => task.id === targetTaskId);
+          const superTask = newTasks.find((task) => task.id === targetTaskId);
           console.log(superTask);
           if (superTask.subTaskIds && superTask.subTaskIds.includes(taskId)) {
             console.info(
@@ -157,7 +157,7 @@ const getMoveTasks = (
             superTask.subTaskIds = [];
           }
           console.log(superTask);
-          let alreadyExisting = isTaskInSubTaskTree(
+          const alreadyExisting = isTaskInSubTaskTree(
             tasks,
             targetTaskId,
             taskId
@@ -237,7 +237,7 @@ const getAddTaskWithoutTopic = (
     // generate a new task
     // insert it into the new topic
     let newTasks = [...tasks];
-    let newTask = generateEmptyTaskV1(newTasks);
+    const newTask = generateEmptyTaskV1(newTasks);
     newTasks = addOrphanTasktoTaskListV1(newTasks, newTask);
     setTasks(newTasks);
   };
@@ -260,7 +260,7 @@ const getAddTask = (
     if (!topic) {
       return;
     }
-    let newTask = generateEmptyTaskV1(newTasks);
+    const newTask = generateEmptyTaskV1(newTasks);
     newTasks = addOrphanTasktoTaskListV1(newTasks, newTask);
     newTasks = insertTaskInstanceIntoTopicV1(newTasks, newTask.id, topicId, 1);
     setTasks(newTasks);
@@ -285,7 +285,7 @@ const getAddNewSubTask = (
     if (superTask.subTaskIds == undefined) {
       superTask.subTaskIds = [];
     }
-    let newSubTask = generateEmptyTaskV1(newTasks);
+    const newSubTask = generateEmptyTaskV1(newTasks);
     newTasks = addOrphanTasktoTaskListV1(newTasks, newSubTask);
 
     newTasks = insertTaskInstanceIntoTaskV1(
@@ -304,7 +304,7 @@ const getDeleteTask = (
   id: number
 ) => {
   const deleteTask = () => {
-    let newTasks = deleteEntireTaskV1(tasks, id);
+    const newTasks = deleteEntireTaskV1(tasks, id);
     setTasks(newTasks);
   };
   return deleteTask;
@@ -330,20 +330,20 @@ const getMoveTopic = (
     // Cannot move a topic into one of its sub(sub)topics
     let newTopics = [...topics];
 
-    let source_topic = findTopicByTopicIdV1(newTopics, source_id);
+    const source_topic = findTopicByTopicIdV1(newTopics, source_id);
     if (!source_topic) {
       console.error(`Source topic ${source_id} does not exist.`);
       return;
     }
     console.info(source_topic);
-    let target_topic = findTopicByTopicIdV1(newTopics, target_id);
+    const target_topic = findTopicByTopicIdV1(newTopics, target_id);
     if (!target_topic) {
       console.error(`Target topic ${target_id} does not exist.`);
       return;
     }
     console.info(target_topic);
 
-    let is_sub_topic = findTopicByTopicIdV1(source_topic.subtopics, target_id);
+    const is_sub_topic = findTopicByTopicIdV1(source_topic.subtopics, target_id);
     if (is_sub_topic) {
       console.log("Cannot move a topic to its own subtopic");
       return;
@@ -351,7 +351,7 @@ const getMoveTopic = (
 
     // If the target topic is the sources topic direct supertopic, also don't do it
     // Find the super topic of the source topic
-    let source_supertopic = findSupertopicByTopicIdV1(newTopics, source_id);
+    const source_supertopic = findSupertopicByTopicIdV1(newTopics, source_id);
     if (!source_supertopic) {
       console.log("The source topic is a root topic.");
       // Copy the topic into the new topic
@@ -394,15 +394,15 @@ const getMoveTopicNextTo = (
       console.warn("Will not move a topic next to itself");
       return;
     }
-    let source_topic = findTopicByTopicIdV1(newTopics, source_id);
-    let neighbour_topic = findTopicByTopicIdV1(newTopics, neighbour_id);
+    const source_topic = findTopicByTopicIdV1(newTopics, source_id);
+    const neighbour_topic = findTopicByTopicIdV1(newTopics, neighbour_id);
     if (!neighbour_topic || !source_topic) {
       console.warn(`The source or target topic does not exist.`);
       return;
     }
 
-    let target_topic = findSupertopicByTopicIdV1(newTopics, neighbour_id);
-    let source_supertopic = findSupertopicByTopicIdV1(newTopics, source_id);
+    const target_topic = findSupertopicByTopicIdV1(newTopics, neighbour_id);
+    const source_supertopic = findSupertopicByTopicIdV1(newTopics, source_id);
 
     if (!target_topic) {
       console.info(`Neighbour topic ${neighbour_id} is a root topic.`);
@@ -410,9 +410,9 @@ const getMoveTopicNextTo = (
         console.info(`Source topic ${source_id} is a root topic.`);
         // both must be root topics
         // reorder the source topic to the right spot
-        let source_index = newTopics.indexOf(source_topic);
+        const source_index = newTopics.indexOf(source_topic);
         newTopics.splice(source_index, 1);
-        let neighbour_index = newTopics.indexOf(neighbour_topic);
+        const neighbour_index = newTopics.indexOf(neighbour_topic);
         if (neighbour_type == "before") {
           newTopics.splice(neighbour_index, 0, source_topic);
         } else if (neighbour_type == "after") {
@@ -422,7 +422,7 @@ const getMoveTopicNextTo = (
         return;
       }
       // source supertopic is not root
-      let neighbour_index = newTopics.indexOf(neighbour_topic);
+      const neighbour_index = newTopics.indexOf(neighbour_topic);
       if (neighbour_type == "before") {
         newTopics.splice(neighbour_index, 0, source_topic);
       } else if (neighbour_type == "after") {
@@ -435,10 +435,10 @@ const getMoveTopicNextTo = (
       setTopics(newTopics);
       return;
     }
-    let neighbour_index = target_topic.subtopics.indexOf(neighbour_topic);
-    let target_id = target_topic.id;
+    const neighbour_index = target_topic.subtopics.indexOf(neighbour_topic);
+    const target_id = target_topic.id;
 
-    let is_sub_topic = findTopicByTopicIdV1(
+    const is_sub_topic = findTopicByTopicIdV1(
       source_topic.subtopics,
       target_topic.id
     );
@@ -467,9 +467,9 @@ const getMoveTopicNextTo = (
     }
     if (source_supertopic.id == target_id) {
       // Reorder the topics
-      let source_index = target_topic.subtopics.indexOf(source_topic);
+      const source_index = target_topic.subtopics.indexOf(source_topic);
       target_topic.subtopics.splice(source_index, 1);
-      let corrected_index =
+      const corrected_index =
         neighbour_index + Number(neighbour_index > source_index ? -1 : 0);
       if (neighbour_type == "before") {
         target_topic.subtopics.splice(corrected_index, 0, source_topic);
@@ -503,7 +503,7 @@ const getAddTopic = (
   topics: V1_Topic[]
 ) => {
   const addTopic = () => {
-    let newTopics = [...topics];
+    const newTopics = [...topics];
     const addedTopic = {
       name: `New Topic ${getFreeTopicKeyV1(topics)}`,
       id: getFreeTopicKeyV1(topics),
@@ -584,7 +584,7 @@ const checkValidTopicOrderIndex = (topics: V1_Topic[], tasks: V1_Task[]) => {
     console.warn(getWrongTasks);
     return false;
   }
-  let getWrongTasks2 = tasks.filter(
+  const getWrongTasks2 = tasks.filter(
     (task) => task.topics.length != task.topicViewIndices.length
   );
   if (getWrongTasks2.length > 0) {
@@ -610,11 +610,11 @@ const sanitizeTopicOrderIndex = (
   console.warn("Found invalid topicOrderIndex. Reordering...");
   const sanitize_r = (topics: V1_Topic[], tasks: V1_Task[]) => {
     newTasks = [...tasks];
-    for (let topic of topics) {
+    for (const topic of topics) {
       //Iterate through subtopics and update tasks
       newTasks = sanitize_r(topic.subtopics, newTasks);
       // are there tasks in this topic?
-      let tasksInTopic = newTasks.filter((task) =>
+      const tasksInTopic = newTasks.filter((task) =>
         task.topics.includes(topic.id)
       );
       console.debug(
@@ -623,13 +623,13 @@ const sanitizeTopicOrderIndex = (
       // if there are tasks in this topic, give them an order index
       nextOrderVal = 0;
       tasksInTopic.forEach((task) => {
-        let reduceFn: (
+        const reduceFn: (
           acc: number[],
           topicId: number,
           idx: number
         ) => number[] = (acc, topicId, idx) =>
           topicId === topic.id ? [...acc, idx] : acc;
-        let idcs = task.topics.reduce(reduceFn, []);
+        const idcs = task.topics.reduce(reduceFn, []);
         if (!task.topicViewIndices) {
           task.topicViewIndices = [];
         }
@@ -775,7 +775,7 @@ const getChangeWeekOrderIndex = (
       newTasks.filter((t) => t.thisWeek).map((t) => [t.name, t.weekOrderIndex])
     );
 
-    let tasksBeforeTarget = sourceWeekOrderIndices.filter(
+    const tasksBeforeTarget = sourceWeekOrderIndices.filter(
       (idx) => idx < targetWeekOrderIndex
     ).length;
     let direction = 0;
@@ -785,12 +785,12 @@ const getChangeWeekOrderIndex = (
     if (targetWeekOrderIndex < sourceWeekOrderIndices[0]) {
       // Reorder all tasks squeezed between the source tasks and the target task
       newTasks = newTasks.map((task) => {
-        let newTask = structuredClone(task);
+        const newTask = structuredClone(task);
         // Count the number of tasks that are marked to move that are  this task
-        let tasksBefore = sourceWeekOrderIndices.filter(
+        const tasksBefore = sourceWeekOrderIndices.filter(
           (idx) => idx < task.weekOrderIndex
         ).length;
-        let tasksAfter = sourceWeekOrderIndices.filter(
+        const tasksAfter = sourceWeekOrderIndices.filter(
           (idx) => idx > task.weekOrderIndex
         ).length;
         // Move all tasks squeezed, which aren't marked to move
@@ -808,12 +808,12 @@ const getChangeWeekOrderIndex = (
     } else if (targetWeekOrderIndex > sourceWeekOrderIndices[0]) {
       // move all indices behind this target task
       newTasks = newTasks.map((task) => {
-        let newTask = structuredClone(task);
+        const newTask = structuredClone(task);
         // Count the number of tasks that are marked to move that are before this task
-        let tasksBefore = sourceWeekOrderIndices.filter(
+        const tasksBefore = sourceWeekOrderIndices.filter(
           (idx) => idx <= task.weekOrderIndex
         ).length;
-        let tasksAfter = sourceWeekOrderIndices.filter(
+        const tasksAfter = sourceWeekOrderIndices.filter(
           (idx) => idx > task.weekOrderIndex
         ).length;
         if (task.thisWeek && !taskIds.includes(task.id)) {
@@ -893,20 +893,20 @@ const getDeleteTopic = (
     // 4. Remove empty tasks
 
     // Find all topic ids that will be removed
-    let idList = findAllSubtopicIds(newTopics, topicId);
+    const idList = findAllSubtopicIds(newTopics, topicId);
     // Filter out any topic that is a subtopic of topicId, recursively
     newTopics = disconnectTopicsByIdV1_r(newTopics, topicId);
     // Removing task instances
     let newTasks = [...appData.tasks];
     // Filter tasks that have overlap in idList and task.topics
-    let tasksToRemove = newTasks.filter((task) =>
+    const tasksToRemove = newTasks.filter((task) =>
       task.topics.some((taskTopicId) => idList.includes(taskTopicId))
     );
 
     // For every task, find the task instances that are to be removed
     // and remove them
     tasksToRemove.forEach((task) => {
-      let overlappingIdList = idList.filter((topicIdToRemove) =>
+      const overlappingIdList = idList.filter((topicIdToRemove) =>
         task.topics.includes(topicIdToRemove)
       );
       overlappingIdList.forEach((id) => {
@@ -915,7 +915,7 @@ const getDeleteTopic = (
     });
 
     // Filter out tasks without instances (not inside any topic OR in any supertask)
-    let subTaskIds = newTasks.reduce<number[]>(
+    const subTaskIds = newTasks.reduce<number[]>(
       (acc, curr) => acc.concat(curr.subTaskIds),
       []
     );
@@ -943,7 +943,7 @@ const getSpawnNewTask = (
     // Just below the old source task in Topic View
     // And below the old source task in the Planned View
     let newTasks = [...tasks];
-    let spawnedTask = generateEmptyTaskV1(tasks);
+    const spawnedTask = generateEmptyTaskV1(tasks);
     spawnedTask.name = sourceTask.name + " spawn";
     newTasks = addOrphanTasktoTaskListV1(newTasks, spawnedTask);
     sourceTask.topics.forEach((val, idx) => {

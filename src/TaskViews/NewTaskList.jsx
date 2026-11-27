@@ -44,7 +44,7 @@ const AddTaskView = (props) => {
   }, []); // Empty dependency array means this effect runs once on mount
 
   const addTaskToSelection = (taskId, weekOrderIndex) => {
-    let newSelectedTasks = [...selectedTasks];
+    const newSelectedTasks = [...selectedTasks];
     newSelectedTasks.push(new SelectedNewTask(taskId));
     setSelectedTasks(newSelectedTasks);
   };
@@ -65,10 +65,10 @@ const AddTaskView = (props) => {
     return task.topics.length == 0 && !allSubTaskIds.includes(task.id);
   };
 
-  let allSuperTasks = tasks.filter(
+  const allSuperTasks = tasks.filter(
     (task) => task.subTaskIds && task.subTaskIds.length > 0
   );
-  let allSubTaskIds = allSuperTasks.reduce((acc, task) => {
+  const allSubTaskIds = allSuperTasks.reduce((acc, task) => {
     acc = acc.concat(task.subTaskIds);
     return acc;
   }, []);
