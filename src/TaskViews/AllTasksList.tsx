@@ -1,32 +1,36 @@
 import { useMemo, useState } from "react";
-import TaskContainer from "../Tasks/TaskContainer.tsx";
+import type { ReactElement } from "react";
+import TaskContainer from "../Tasks/TaskContainer";
 import { getSelectableTags } from "../Tasks/TaskTagHelpers.js";
-import FilterBar from "../Filters/FilterBar.tsx";
-import { useTaskFilter } from "../Filters/useTaskFilter.ts";
-import { View } from "../Structure/View.ts";
-import type { TaskID } from "../Structure/IDs.ts";
-import type { V1_Task } from "../Structure/V1_types.ts";
+import FilterBar from "../Filters/FilterBar";
+import { useTaskFilter } from "../Filters/useTaskFilter";
+import { View } from "../Structure/View";
+import type { TaskID, TagID } from "../Structure/IDs.ts";
+import type { V1_Task, V1_Topic } from "../Structure/V1_types.ts";
 
 // Need a stable object, even for empty arrays. Object.is([],[]) will be false.
 const EMPTY_PARENT_PATHS: string[] = [];
-const EMPTY_TAGS = [];
+const EMPTY_TAGS: [] = [];
 
-
+// Each chip contains its tag ID, full path, and displayed label.
   //map of: {id, {id,name,full_path,[id1,id2]}}
 // Returns [{id:1, "parent1/tagName", "parent1/tagName"},..] when showFullTagPaths is true
 // Returns [{id:1, "parent1/tagName", "tagName"},..] when showFullTagPaths is false
-const buildTaskTags = (topicIds, tagsById, showFullTagPaths) =>
-  topicIds.map((id) => {
+const buildTaskTags = (
+topicIds: readonly number[],
+tagsById,
+showFullTagPaths: boolean
+): { id: TagID; path: string; label: string }[] =>
+  topicIds.map((topicId) => {
+const id = topicId as TagID;
     const tag = tagsById.get(id);
-    return {
-      id,
-      path: tag?.path || `Unknown tag (${id})`,
-      label: tag
+    const       path: string = tag?.path || `Unknown tag (${id})`;
+    const       label: string = tag
         ? showFullTagPaths
           ? tag.path
           : tag.name
-        : `Unknown tag (${id})`,
-    };
+        : `Unknown tag (${id})`;
+    return { id, path, label     };
   });
 
 // Returns a cached FUNCTIOON
@@ -89,7 +93,8 @@ const AllTasksList = ({
   filterSettings,
   setFilterSettings,
 }) => {
-  const { tasks, topics } = appData;
+  const tasks: V1_Task[] = appData.tasks;
+  const topics: V1_Topic[] = appData.topics;
 
   // View settings
   const [showFullTagPaths, setShowFullTagPaths] = useState(false);
@@ -103,22 +108,27 @@ const AllTasksList = ({
     setFilterSettings
   );
   const { isTaskVisible } = taskFilter;
-  const visibleTasks = tasks.filter(isTaskVisible);
+// The filter reads only the ID; V1 stores it as an ordinary number.
+  const visibleTasks = tasks.filter((task) =>
+isTaskVisible({ id: task.id as TaskID })
+);
 
   // Prepare task display data
   // Needed for performance
-  const tasksById = new Map(tasks.map((task) => [task.id, task]));
+  const tasksById = new Map<TaskID, V1_Task>(
+tasks.map((task) => [task.id as TaskID, task])
+  );
+  // Needs a better name
+  const selectableTags = useMemo(() => getSelectableTags(topics), [topics]);
   // {id, {id,name,full_path,[id1,id2]}}
   const tagsById = useMemo(
     () => new Map(selectableTags.map((tag) => [tag.id, tag])),
     [selectableTags]
   );
-  // Needs a better name
-  const selectableTags = useMemo(() => getSelectableTags(topics), [topics]);
-
+  
   const tagsByTaskId = useMemo(
     () => new Map(tasks.map((task) => [
-      task.id,
+      task.id as TaskID,
       task.topics.length
         ? buildTaskTags(task.topics, tagsById, showFullTagPaths)
         : EMPTY_TAGS,
@@ -133,23 +143,27 @@ const AllTasksList = ({
   );
 
   // Rendering tasks
-  const renderTask = (task, supertasks = []) => {
+  const renderTask = (
+task: V1_Task,
+supertasks: readonly TaskID[] = []
+  ): ReactElement => {
 
-    const currentPath = [...supertasks, task.id];
+const taskId = task.id as TaskID;
+    const currentPath = [...supertasks, taskId];
     // Deduplicate subTaskIds (or empty)
     // Filter id for
     //  - if the tasksById has the id
     //  - if the current path doesn't already include the id
     //  - if the task is visible
     // returns a set/array of (a subset of) task.subTaskIds
-    const children = [...new Set(task.subTaskIds || [])].filter(
+    const children = [...new Set((task.subTaskIds || []) as TaskID[])].filter(
       (id) =>
         tasksById.has(id) &&
         !currentPath.includes(id) && // current-path cycle prevention
-        isTaskVisible(tasksById.get(id))
+        isTaskVisible({ id })
     );
 
-    const tags = tagsByTaskId.get(task.id);
+    const tags = tagsByTaskId.get(taskId);
 
     return (
       <li key={task.id}>
@@ -158,14 +172,14 @@ const AllTasksList = ({
           task={task}
           setAppData={setAppData}
           fancy={fancy}
-          parentTaskPaths={getParentTaskPaths(task.id, showFullParentPaths)}
+          parentTaskPaths={getParentTaskPaths(taskId, showFullParentPaths)}
           tags={tags}
           selectableTags={selectableTags}
         />
         {task.unfolded && children.length > 0 && (
           <ul>
             {children.map((id) => 
-              renderTask(tasksById.get(id), currentPath)
+              renderTask(tasksById.get(id)!, currentPath)
             )}
           </ul>
         )}
