@@ -325,6 +325,16 @@ Run the strict filter type check:
 
     bun run typecheck:strict
 
+Run the complete lint, root type check, strict type check and Jest check:
+
+    CI=true bun run check --runInBand
+
+Jest's default parallel-worker run stalled under Bun in this environment;
+the command above completed successfully. Bun forwards `--runInBand` to the
+final test command in the check script. Use serial Jest execution for agent
+verification here. This command does not include the production build; run
+`bun run build` separately when required.
+
 Run the focused engine, bar and view suites:
 
     CI=true bun run test --watchAll=false --runInBand --runTestsByPath src/__tests__/TagHelpers.test.js src/__tests__/taskFilter.test.js src/__tests__/FilterBar.test.js src/__tests__/AllTasksList.test.js src/__tests__/TaskGraphView.test.js src/__tests__/taskGraphLayout.test.js

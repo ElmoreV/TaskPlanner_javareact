@@ -24,28 +24,31 @@ const getFreeTaskIdV1 = (tasks: V1_Task[]) => {
   return 1 + tasks.reduce((max_id, task) => Math.max(max_id, task.id), 0);
 };
 
-// Just any array?
-function isEqual(a, b) {
+function isEqual<T>(a: readonly T[], b: readonly T[]): boolean {
   if (a.length !== b.length) {
     return false;
   }
-  const map = new Map();
+  const map = new Map<T, number>();
   for (const elem of a) {
     map.set(elem, (map.get(elem) || 0) + 1);
   }
   for (const elem of b) {
-    if (!map.has(elem)) {
+    const count = map.get(elem);
+    if (count === undefined) {
       return false;
     }
-    map.set(elem, map.get(elem) - 1);
-    if (map.get(elem) < 0) {
+    map.set(elem, count - 1);
+    if (count - 1 < 0) {
       return false;
     }
   }
   return true;
 }
 
-const disconnectTopicsByIdV1_r = (topics: V1_Topic[], topicId: number) => {
+const disconnectTopicsByIdV1_r = (
+  topics: V1_Topic[],
+  topicId: number
+): V1_Topic[] => {
   // Filter out any topic that is a subtopic of topicId, recursively
   // And return a new array of topics that has all (sub)topics with id==topic_id filtered out,
   // 1. enumerate all subtopics that do not match id, and filter their subtopics
@@ -63,9 +66,12 @@ const disconnectTopicsByIdV1_r = (topics: V1_Topic[], topicId: number) => {
     });
 };
 
-const get_all_subtopics_V1 = (topic: V1_Topic) => {
+// Preserve the existing nested subtree arrays, followed by their root topic.
+type NestedTopicsV1 = (V1_Topic | NestedTopicsV1)[];
+
+const get_all_subtopics_V1 = (topic: V1_Topic): NestedTopicsV1 => {
   return topic.subtopics
-    .map((subtopic) => get_all_subtopics_V1(subtopic))
+    .map<V1_Topic | NestedTopicsV1>((subtopic) => get_all_subtopics_V1(subtopic))
     .concat(topic);
 };
 

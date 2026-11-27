@@ -1,6 +1,9 @@
 import { V1_Task, V1_Topic } from "../Structure/V1_types";
 
-const findTopicByTopicIdV1R = (topics: V1_Topic[], topic_key: number) => {
+const findTopicByTopicIdV1R = (
+  topics: V1_Topic[],
+  topic_key: number
+): V1_Topic | null => {
   // console.debug(topics);
   for (const topic of topics) {
     // console.debug(topic.id);
@@ -59,6 +62,9 @@ const findSupertopicByTopicIdV1 = (topics: V1_Topic[], subtopic_id: number) => {
 
 const findSubtopicsByTopicIdV1 = (topics: V1_Topic[], topicId: number) => {
   const topic = findTopicByTopicIdV1(topics, topicId);
+  if (topic === null) {
+    throw new TypeError(`Topic with id ${topicId} does not exist.`);
+  }
   return topic.subtopics;
 };
 
@@ -74,10 +80,12 @@ const findTopicsByTaskIdV1 = (
   tasks: V1_Task[],
   topics: V1_Topic[],
   taskId: number
-) => {
+): (V1_Topic | null)[] => {
   const task = findTaskByTaskIdV1(tasks, taskId);
-  topics = task.topics.map((topicId) => findTopicByTopicIdV1(topics, topicId));
-  return topics;
+  if (task === undefined) {
+    throw new TypeError(`Task with id ${taskId} does not exist.`);
+  }
+  return task.topics.map((topicId) => findTopicByTopicIdV1(topics, topicId));
 };
 
 // Assumes a DAG; no cycle guard.
