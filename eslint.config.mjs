@@ -10,6 +10,7 @@ export default defineConfig([
     ignores: [
       "**/node_modules/**",
       "build/**",
+      "build-profile/**",
       "dist/**",
       "coverage/**",
       "**/.vite/**",
