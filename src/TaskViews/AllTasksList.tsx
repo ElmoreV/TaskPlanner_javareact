@@ -7,6 +7,28 @@ import { View } from "../Structure/View.ts";
 import type { TaskID } from "../Structure/IDs.ts";
 import type { V1_Task } from "../Structure/V1_types.ts";
 
+// Need a stable object, even for empty arrays. Object.is([],[]) will be false.
+const EMPTY_PARENT_PATHS: string[] = [];
+const EMPTY_TAGS = [];
+
+
+  //map of: {id, {id,name,full_path,[id1,id2]}}
+// Returns [{id:1, "parent1/tagName", "parent1/tagName"},..] when showFullTagPaths is true
+// Returns [{id:1, "parent1/tagName", "tagName"},..] when showFullTagPaths is false
+const buildTaskTags = (topicIds, tagsById, showFullTagPaths) =>
+  topicIds.map((id) => {
+    const tag = tagsById.get(id);
+    return {
+      id,
+      path: tag?.path || `Unknown tag (${id})`,
+      label: tag
+        ? showFullTagPaths
+          ? tag.path
+          : tag.name
+        : `Unknown tag (${id})`,
+    };
+  });
+
 // Returns a cached FUNCTIOON
 // Supply the complete task list so filtered and folded supertasks stay in paths.
 const createParentTaskPathLookupV1 = (
@@ -20,6 +42,11 @@ const createParentTaskPathLookupV1 = (
       const parents = parentsById.get(childId) || [];
       parentsById.set(childId, [...parents, parent]);
     });
+  });
+
+  const shortPathsById = new Map<TaskID, string[]>();
+  parentsById.forEach((parents, id) => {
+    shortPathsById.set(id, parents.map((parent) => parent.name));
   });
 
   // Calculate full paths only when requested, reusing shared ancestors and
@@ -52,7 +79,7 @@ const createParentTaskPathLookupV1 = (
   return (taskId: TaskID, fullPaths: boolean): string[] =>
     fullPaths
       ? getPaths(taskId)
-      : (parentsById.get(taskId) || []).map((parent) => parent.name);
+      : shortPathsById.get(taskId) ?? EMPTY_PARENT_PATHS;
 };
 
 const AllTasksList = ({
@@ -62,79 +89,68 @@ const AllTasksList = ({
   filterSettings,
   setFilterSettings,
 }) => {
-  // Review: sure, task filter, good
+  const { tasks, topics } = appData;
+
+  // View settings
+  const [showFullTagPaths, setShowFullTagPaths] = useState(false);
+  const [showFullParentPaths, setShowFullParentPaths] = useState(false);
+
+  //Filtering
   const taskFilter = useTaskFilter(
     appData,
     View.VIEW_TAG_ALL_TASKS,
     filterSettings,
     setFilterSettings
   );
-  const { tasks, topics } = appData;
-  // Review: these are buttons on top header bar, good
-  const [showFullTagPaths, setShowFullTagPaths] = useState(false);
-  const [showFullParentPaths, setShowFullParentPaths] = useState(false);
+  const { isTaskVisible } = taskFilter;
+  const visibleTasks = tasks.filter(isTaskVisible);
 
-  // ? why is this here? 
-  // this is used in the taskFilter as well, right?
-  const selectableTags = useMemo(() => getSelectableTags(topics), [topics]);
-
+  // Prepare task display data
+  // Needed for performance
+  const tasksById = new Map(tasks.map((task) => [task.id, task]));
   // {id, {id,name,full_path,[id1,id2]}}
   const tagsById = useMemo(
     () => new Map(selectableTags.map((tag) => [tag.id, tag])),
     [selectableTags]
   );
+  // Needs a better name
+  const selectableTags = useMemo(() => getSelectableTags(topics), [topics]);
 
-  // ??
-  const tasksById = new Map(tasks.map((task) => [task.id, task]));
-  
-  // new getParentTaskPaths function?
-  // Don't we have something like this already?
-  // Review: what does this do?
+  const tagsByTaskId = useMemo(
+    () => new Map(tasks.map((task) => [
+      task.id,
+      task.topics.length
+        ? buildTaskTags(task.topics, tagsById, showFullTagPaths)
+        : EMPTY_TAGS,
+    ])),
+    [tasks, tagsById, showFullTagPaths]
+  );
+
   // Review: needs documentation
   const getParentTaskPaths = useMemo(
     () => createParentTaskPathLookupV1(tasks),
     [tasks]
   );
 
-  // Review: Good
-  const { isTaskVisible } = taskFilter;
-  const visibleTasks = tasks.filter(isTaskVisible);
-
+  // Rendering tasks
   const renderTask = (task, supertasks = []) => {
 
     const currentPath = [...supertasks, task.id];
+    // Deduplicate subTaskIds (or empty)
+    // Filter id for
+    //  - if the tasksById has the id
+    //  - if the current path doesn't already include the id
+    //  - if the task is visible
+    // returns a set/array of (a subset of) task.subTaskIds
     const children = [...new Set(task.subTaskIds || [])].filter(
       (id) =>
         tasksById.has(id) &&
         !currentPath.includes(id) && // current-path cycle prevention
         isTaskVisible(tasksById.get(id))
     );
-    const tags = task.topics.map((id) => {
-      const tag = tagsById.get(id);
-      return {
-        id,
-        path: tag?.path || `Unknown tag (${id})`,
-        label: tag
-          ? showFullTagPaths
-            ? tag.path
-            : tag.name
-          : `Unknown tag (${id})`,
-      };
-    });
 
-    // JSX seems okay
-    // and this also shows the subtasks recursively, that is good. Strange that you use tasksById and not the already given tasks.subTaskIds inside of the unit
-    // Why are doing something different than the
-        //     {task.subTaskIds && task.subTaskIds.length > 0 && task.unfolded && (
-        //   <ul>
-        //     {task.subTaskIds
-        //       .map((subTaskId) => tasks.find((task) => task.id == subTaskId))
-        //       .filter((subTask) => subTask !== undefined)
-        //       .filter(taskFilter.isTaskVisible)
-        //       .map((subTask) => recursiveShowTask(null, task, subTask))}
-        //   </ul>
-        // )}
-      // in TaskList.js ? I mean, you're maybe not wrong, but explain it to me please, since we are using two different methods, and it seems like one method should be better.
+    const tags = tagsByTaskId.get(task.id);
+
     return (
       <li key={task.id}>
         <TaskContainer
@@ -147,7 +163,11 @@ const AllTasksList = ({
           selectableTags={selectableTags}
         />
         {task.unfolded && children.length > 0 && (
-          <ul>{children.map((id) => renderTask(tasksById.get(id), currentPath))}</ul>
+          <ul>
+            {children.map((id) => 
+              renderTask(tasksById.get(id), currentPath)
+            )}
+          </ul>
         )}
       </li>
     );
