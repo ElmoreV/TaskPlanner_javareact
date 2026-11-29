@@ -70,3 +70,29 @@ External dependencies: tasks are dependent on resources (physical, digital or in
 In Taskplanner: the only way to measure the progression of a goal, is through subgoals/tasks
 
 
+## Transitivity
+
+Using the DAG as a way to see the transitivity of the contribution, is a strong way to improve visibility of the Why's of doing things.
+
+Also, it is a great way to see if you are not doing work at the wrong place.
+
+There are two examples that come up:
+
+## Transitive guideline 1:
+
+If A is a subtask of B and B is a subtask of C, then you are saying that - effectively and indirectly - task A is contributing to goal C. Mistakes can happen here:
+
+Let's say:
+A->B
+B->C
+B->D
+
+Then you need to check: does A->C hold (indirectly)? Does A->D hold (indirectly)? Maybe A only belongs to C and not to D, even though A DOES contribute to B. This more shows that B is not correctly defined. The course of action is: 
+- Redefine B so that A->B is not true anymore.
+- Remove A->B, and add A->C.
+
+## Transitive guideline 2
+
+If A -> B, A->C and B->C, you are essentially saying that A contributes to B, B contributes to C and A contributes to C. However, it is already clear that A contributes to C transitively through B. In this case, it is warranted to ask: Does A contribute to C, even when B becomes irrelevant or impossible? If no: the contribution should stay transitive (i.e. indirectly through B) and not directly A->C.
+
+
