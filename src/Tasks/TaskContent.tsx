@@ -292,12 +292,14 @@ const FinishTaskSplitButton = (props) => {
   return (
     <div className={splitButtonStyles.splitButtonContainer}>
       <div className={splitButtonStyles.splitButton}>
+        {defaultAction && ( 
         <button
           onClick={captureClick(defaultAction)}
           className={splitButtonStyles.splitButtonDefault}
         >
           {defaultText}
         </button>
+        )}
         <button
           onClick={captureClick(toggleDropdown)}
           className={splitButtonStyles.splitButtonDropdown}
