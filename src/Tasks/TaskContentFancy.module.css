@@ -48,6 +48,9 @@ span.buttonDuplicate:hover {
             var(--color-task-unfinished2) 70%,
             var(--color-task-unfinished2) 100%);
     border-radius: 3px 3px 3px 20px;
+/* Below - Performance: do not layout/Reflow the bars when outside view */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 44px;
 }
 
 .task:hover,
@@ -122,7 +125,9 @@ span.buttonDuplicate:hover {
             var(--color-task-planned2) 60%,
             var(--color-task-planned2) 100%);
     border-radius: 3px 3px 3px 20px;
-
+/* Below - Performance: do not layout/Reflow the tasks when outside view */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 44px;
 }
 
 .taskCompleted {
@@ -136,7 +141,8 @@ span.buttonDuplicate:hover {
             var(--color-task-completed2) 70%,
             var(--color-task-completed2) 100%);
     border-radius: 3px 3px 3px 20px;
-
+content-visibility: auto;
+    contain-intrinsic-size: auto 44px;
 }
 
 .taskRepeated {
@@ -150,7 +156,8 @@ span.buttonDuplicate:hover {
             var(--color-task-repeated2) 70%,
             var(--color-task-repeated2) 100%);
     border-radius: 3px 3px 3px 20px;
-
+content-visibility: auto;
+    contain-intrinsic-size: auto 44px;
 }
 
 .taskIncompleteParent {
@@ -164,7 +171,8 @@ span.buttonDuplicate:hover {
             var(--color-task-parent2) 70%,
             var(--color-task-parent2) 100%);
     border-radius: 3px 3px 3px 20px;
-
+content-visibility: auto;
+    contain-intrinsic-size: auto 44px;
 }
 
 .taskIrrelevant {
@@ -178,7 +186,8 @@ span.buttonDuplicate:hover {
             var(--color-task-irrelevant2) 70%,
             var(--color-task-irrelevant2) 100%);
     border-radius: 3px 3px 3px 20px;
-
+content-visibility: auto;
+    contain-intrinsic-size: auto 44px;
 }
 
 .taskImpossible {
@@ -192,7 +201,8 @@ span.buttonDuplicate:hover {
             var(--color-task-impossible2) 70%,
             var(--color-task-impossible2) 100%);
     border-radius: 3px 3px 3px 20px;
-
+content-visibility: auto;
+    contain-intrinsic-size: auto 44px;
 }
 
 .buttonList {
