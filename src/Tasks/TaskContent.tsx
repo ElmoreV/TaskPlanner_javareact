@@ -137,12 +137,14 @@ const TaskContent = (props) => {
               Delete task
             </button>
           )}
+{(completeTask || markTaskIrrelevant || markTaskImpossible) && (
           <FinishTaskSplitButton
             completeTask={completeTask}
             markTaskIrrelevant={markTaskIrrelevant}
             markTaskImpossible={markTaskImpossible}
             taskFinishStatus={taskFinishStatus}
           />
+)}
           {taskFinishStatus == FinishedState.NotFinished &&
             unplan &&
             planned && (
