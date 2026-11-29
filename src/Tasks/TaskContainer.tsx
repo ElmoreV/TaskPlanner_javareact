@@ -177,6 +177,11 @@ view,
   const moveTasks = useCallbackifyTopics(moveTasksV1Pure, setAppData);
   const duplicateTask = useCallbackifyTopics(duplicateTaskV1Pure, setAppData);
 const setTaskTopicCallback = useCallbackifyTopics(setTaskTopicV1Pure, setAppData);
+  const onTopicChangeCallback = useCallback(
+    (topicId, assigned) => 
+      setTaskTopicCallback(task.id, topicId,assigned),
+    [setTaskTopicCallback, task.id]
+  )
 
   const addTaskToSelectionCallback = useCallbackifySelectedTasks(
     addTaskToSelection,
@@ -254,7 +259,7 @@ features.includes("selection") &&
       selectableTags={selectableTags}
       onTopicChange={
         features.includes("tagEditing")
-          ? (topicId, assigned) => setTaskTopicCallback(task.id, topicId, assigned)
+          ? onTopicChangeCallback
           : undefined
       }
     />
