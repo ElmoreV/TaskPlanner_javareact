@@ -46,3 +46,42 @@ To create improvement, you must be able to quantify it in some way. Even just a 
 This is the trackable part. It can be a specific value, an ordinal value (a ranking of understanding), a step towards understanding, or even just one of the many conditions to be achieved.
 
 TODO: How do I decompose progression vs. improvement?
+
+
+## Properties of tasks
+
+### Completion status
+
+See [[Meaning of statuses]]
+### Supergoals/subgoals
+
+See [[Relation between tasks and supertasks]]
+
+### Finishedness and super/subtasks
+
+See [[Interaction tasks, supertasks and finish-status.]]
+
+
+
+### Progression.
+
+
+
+See [[Goals vs tasks vs requirements, etc.]]
+See [[Relation between tasks and supertasks]]
+
+
+
+
+
+
+
+### Priorities
+
+### Multitasking
+
+### Concurrent task execution
+
+
+
+### How is 'improving a process' formulated as a task?
