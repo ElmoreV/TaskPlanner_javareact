@@ -1,0 +1,315 @@
+
+All are some measure of prpgression, I guess.
+
+## What is the difference between a goal or a task?
+
+There is **none**, but this needs some clarification.
+
+
+### Purpose vs implementation
+
+It's simple, the purpose is the supertask, the implementation is the subtask. 
+
+Example:
+
+- Buy a car
+	+ Look around for a car for 2 hours online
+		* Go on the internet
+			- Walk around and search laptop
+			- Find my laptop
+			- Open laptop
+			- Open browser
+		* Go to car searching website
+			- ....
+		* ...
+	+ Go to car dealer
+	+ ...
+	
+Example 2:
+
+- I want to continuously improve
+	+ Reflect on systems and activities every week
+		* Remember what I have done
+		* ...
+
+
+It can be done in a sentence:
+
+"I need to reflect every week to continuously improve" or "I want to continuously improve, so I need to reflect ... every week."
+
+#### Root goals
+
+Root goals
+
+Product-based work, will try to finish the product and make as many of the with a tradeoff (time/schedule/fast)/(budget/cheap/money)/(scope=quantity+quality=good).
+
+### General overview
+
+See completion of a task as a search algorithm. There are many paths to take to an end point. And in completion of a task, there are many ways to complete a task. I first confused the way to complete a task and the goal of a task. They look and taste almost the same, but are different in some fundamental ways, which I try to find here.
+
+Example goals that confuse me:
+
+- "Improve yourself for 1 year"
+- "Make the world a better place"
+- "Sleep 8 hours every day"
+
+
+Actions that confuse me:
+
+- "Write for 2 hours"
+- "Change for 2 hours?"
+
+
+Dimensions of a task:
+
+- What is the purpose of a task? Why is this task there? Does this generate value? What is the reward or punishment behind it? What is the motivation to do it?
+- What would complete the task? What would fulfill a task?
+- How to implement a task? What is the way to complete it?
+- Is this task changing? Does the target or threshold change?
+- How does it relate to planning or scheduling?
+- How to tasks relate to improving systems?
+- Do we know or believe that we can do it?
+
+
+Description | Target-based | Threshold-based| Both |
+------|--------|---------|-----|
+|Question they answer:| Why do we do this?||How do we get there?|
+|Synonym1|Outcomes|? |Systems|
+|Synonym5|'end point'|'dead end'|'paths' or 'ways'|
+|Synonym6|end|?|means|
+|Synonym7|result|activity|activity|
+|Can be scheduled|No|No|Yes|
+| Can be exactly planned / controllable|No|Yes||
+| Good for progressing|No | No |Yes|
+| Good for planning | Yes | Yes|No|
+| When completed: will add result/value|Yes|No|No|
+| Can be improved| No| Yes|Yes|
+|Analogy in work|Rewarded for result| Rewarded by the hour||
+|Can be scheduled| No| Time spans||
+|Time spent||||
+|Complexity|The amount of unknown| The effort of doing it||
+|Analogy: travelling|The end point B| The path from A to B||
+|Interaction goal/action| One goal may need many actions| One action can serve many goals||
+|Idk|A goal creates dependencies|An action can be improved||
+|...|A goal is a test|The action is the skill needed.||
+|Endless?||Possibly|Possibly||
+|Continuous|Repeated|Always||
+|Example 1|"A suitable API Framework is chosen"|"Researching the internet for a good API Framework"||
+|Example 2|"The optimal shape for the ball is found."|"Finding the optimal shape for a ball by trial and error" ||
+|Example 3| "The product is sold"|"Finding buyers for product"||
+
+
+**Threshold-based/activity** 
+
+- Needs a target to give a whole picture.
+- Will never really be *done* unless a target (or time span) is connected to it.
+- Working on this task will complete it. (Avoiding not working)
+- Completion might be clear (I did the action 50% of the time planned), but progress is not (you will never reach target.)
+ You can never say you will never cross the threshold. Just say it's unlikely.)
+- Complexity here is the effort expended for doing the task
+	+ I'm unsure about how this factors in
+- There may be many ways/paths/implementations from A to B
+
+
+
+**Goals**
+
+- If you complete this, you are *done*.
+- Working on this task may not complete it.
+- Like: Being paid for the job finished
+- Relatively unknown if reached within time/budget goal.
+- Needs actions/processes to complete goal.
+- Fits very well with a deadline
+- Can either be all-or-nothing or percentages with subgoals or using some time/effort estimation.
+
+
+
+
+#### Thresholds
+
+
+Goals are complete when conditions are met.
+
+Conditions can be:
+
+- continuous (measuring an objective (value) or subjective (opinion) metric along a time span)
+- discrete (measuring a metric at a snapshot)
+
+Every goal can be completely decomposed in continuous or densely repeated discrete subgoals. 
+
+Deadline is another thing: it described when it's impossible to complete.
+
+
+
+Goals can be completed:
+
+- Timing: unspecified - when all the subtasks are done
+- *Timing: cont. limited - when a subtask has been going on for as long as the time span'*
+- Timing: cont. infinity - when all subtasks are being completed until its impossible
+
+Theorem:
+
+Every goal will eventually be reduced to a condition based/threshold based goal.
+
+
+#### Static and changing goals
+
+
+There is something fishy here. There is something about goals and actions and infinity/neverending that doesn't seem right. There is a part of meaning and purpose in there. A part of doing vs. wanting. A parts of the process as the goal. Never the goal as the process. Is there an overarching framework? Is the RL framework a good framework for this?
+
+What I was seeing were 2 things:
+
+- The achieving of a target value vs. the avoiding of a threshold/a limit/failing a condition.
+- The threshold value being static or changing.
+
+
+- 'Goals' were the achieving of a threshold/target
+	+ Add a button to the UI (target = verifiable: I can click button)
+	+ Improve cardio by 3% every week (target = now*103%)
+	+ The product is sold (target = transaction completed)
+- 'Actions' were the avoiding of a threshold/limit
+	+ 
+	+ Improve cardio every week (avoid the *changing* threshold of good you were are cardio before)
+	+ Improve anything (avoid the ***changing*** threshold of being worse than before)
+	
+- Some were confusing, because they are kind of both.
+	+ Sleep for 8 hours
+		* Target to reach: 8 hours
+		* Threshold to avoid: being awake
+	+ Stay working on this task for 2 hours (avoid the 'don't work' threshold)
+		* Target to reach: 2 hours
+		* Threshold to avoid: not working
+	+ Researching internet to search a good framework
+		* Target to reach: find a good framework
+		* Threshold to avoid: not researching internet
+				
+I have the feeling that avoiding threshold tasks and changing threshold tasks are the most tiring/exhausting.
+It depends, if avoiding the threshold is the status quo (don't work, don't do drugs), it's relatively easy. However, during an addiction, actually the (don't do drugs) is the more difficult threshold to avoid. So threshold-based tasks that you are already above naturally are easy. Threshold based tasks that you do not meet are definitely more difficult. First you need to hit a target and then keep it.
+
+
+
+## Confusion between types of tasks
+
+Description | Target-based | Threshold-based| Both |
+------|--------|---------|-----|
+|Question they answer:| Why do we do this?||How do we get there?|
+|Synonym1|Outcomes|? |Systems|
+|Synonym2|Products|?|Process|
+|Synonym3|'Tasks'|? |'User stories'|
+|Synonym4|Value| Punishment|Implementation|
+|Synonym5|'end point'|'dead end'|'paths' or 'ways'|
+|Synonym6|end|?|means|
+|Synonym7|result|activity|activity|
+| Purpose / make sense | Gives the purpose | |Gives the way there |
+|Can be scheduled|No|No|Yes|
+| Can be exactly planned / controllable|No|Yes||
+| Clear on what to do| No | Yes||
+| Clear when it is completed| Yes| No |Yes|
+| Clear if it can be completed| No | No |No|
+| Good for progressing|No | No |Yes|
+| Good for planning | Yes | Yes|No|
+| When completed: will add result/value|Yes|No|No|
+| Can be improved| No| Yes|Yes|
+|Relation to change|Change|Can change |Change|
+|Analogy in work|Paid for result| Paid by the hour||
+|Way to complete it | Planning it and doing the actions | Doing it ||
+|Can be scheduled| No| Time spans||
+|Can be made obsolete|Deadline|Possible time spans||
+|Time spent||||
+|Complexity|The amount of unknown| The effort of doing it||
+|Analogy: travelling|The end point B| The path from A to B||
+|Interaction goal/action| One goal may need many actions| One action can serve many goals||
+|Idk|A goal creates dependencies|An action can be improved||
+|...|A goal is a test|The action is the skill needed.||
+|Endless?||Possibly|Possibly||
+|Continuous|Repeated|Always||
+|Example 1|"A suitable API Framework is chosen"|"Researching the internet for a good API Framework"||
+|Example 2|"The optimal shape for the ball is found."|"Finding the optimal shape for a ball by trial and error" ||
+|Example 3| "The product is sold"|"Finding buyers for product"||
+
+
+**Threshold-based/activity** 
+
+- Needs a target to give a whole picture.
+- Will never really be *done* unless a target (or time span) is connected to it.
+- Working on this task will complete it. (Avoiding not working)
+- Completion might be clear (I did the action 50% of the time planned), but progress is not (you will never reach target.)
+ You can never say you will never cross the threshold. Just say it's unlikely.)
+- Complexity here is the effort expended for doing the task
+	+ I'm unsure about how this factors in
+- There may be many ways/paths/implementations from A to B
+
+
+
+**Goals**
+
+- If you complete this, you are *done*.
+- Working on this task may not complete it.
+- Like: Being paid for the job finished
+- Relatively unknown if reached within time/budget goal.
+- Needs actions/processes to complete goal.
+- Fits very well with a deadline
+- Can either be all-or-nothing or percentages with subgoals or using some time/effort estimation.
+
+
+
+# Systems/processes vs. goals.
+
+Are processes just a series of goals to keep in mind? Or how does this work? What are processes??
+
+What are the differences between the user stories and tasks?
+
+
+User stories:
+As a [individual] I want [intent] so that [higher purpose]
+
+The individual is the one who benefits from the goal being completed. The intent is the goal of the individual. The higher purpose is the supergoal.
+
+
+Understand https://www.atlassian.com/agile/project-management/user-stories
+
+1. Userstories define a goal, who the goal is meant for, and the supergoal.
+2. Definition of done/acceptance criteria: How to test if it is done? What are the targets, conditions or threshold? Define with who the goal is for.
+
+A process is a series of steps. Basically a series of tasks to complete.
+
+A system is a collection of processes? What makes a system different from processes?
+Processes seem to be synchronous/sequential.
+
+Systems are asynchronous. So maybe contain multiple steps that run simultaneously.
+
+A process does not solve the end goal. Systems solve the end goal?
+
+Open and closed systems: contained and no interaction or interacting outside of the boundaries.
+
+Systems are interconnected...
+
+Processes are input->process->output
+
+Systems are inputs+outputs+feedback+processes.
+
+Read:  “The Fifth Discipline” by Peter M Senge. 1990.
+
+A systems diagram can also show values, and their influence on other factors (positive/negative) + delays.
+
+https://www.educative.io/blog/software-architecture-diagramming-and-patterns
+
+Diagrams have different purposes for different people. This factors into the "For whom and why do we make this documentation?"
+
+
+Back to systems and processes.
+
+Processes are a sequence of tasks, and will be finished when it reaches the output.
+
+Two processes that are the same can run simultaneously.
+
+A system is not necessary that multiple similar processes run. But that two orthogonal processes run? What makes a process different from another process? 
+- Different goal?
+- different person?
+- 50% information exchange?
+
+
+#### Goals vs. implementation
+
+- Goal: we don't know how to do it. And we don't know if we can do it.
+- Task: we know that we can do it.

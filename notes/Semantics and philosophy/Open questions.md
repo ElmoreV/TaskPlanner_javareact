@@ -1,0 +1,12 @@
+
+- What is a task/goal exactly? What is it not?
+- What do we do with goals that can never finish? Never-ending goals? Continuous goals?
+- What do I mean with continuous goals/tasks vs. discrete goals/tasks?
+- Are activities isomorphic with goals? Are there goals that cannot be tasks? Are there tasks that cannot be goals?
+- What are some things that can be proven about goals?
+- What makes sense to worry about?
+- Why is this all important? Why do planning and scheduling?
+- Is a direct dependency always a subtask?
+- How to measure progress, if you don't need to complete all subtasks to complete a goal (all roads lead to Rome/there's more than one way to skin a cat)
+- How do correlations between tasks work?
+- Wat is de transitiviteit tussen taken/supertaken/subtaken?

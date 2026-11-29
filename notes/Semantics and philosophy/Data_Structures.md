@@ -29,6 +29,7 @@ There is a topic view that shows:
 - All tasks can be shown at least once, or more than once
 - All topics can only be shown once.
 
+```json
 topic:
 [
     id:
@@ -54,6 +55,7 @@ tasktopic:
     id:xx
     type:'topic'|'task'
 ]
+```
 
 Just saving it as a tree would be the best. The order of the Ids will be the order of visualization.
 
