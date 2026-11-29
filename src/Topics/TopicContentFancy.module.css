@@ -11,6 +11,9 @@
     background-color: var(--color-topic);
     /* background:  */
     border-radius: 3px 3px 3px 20px;
+    /* The below is to NOT layout the bars when outside view */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 44px;
 }
 
 /* is contained in topic*/
