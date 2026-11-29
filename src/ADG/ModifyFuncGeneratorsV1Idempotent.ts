@@ -246,49 +246,72 @@ const moveTasksV1Pure = (
 const duplicateTaskV1Pure = (
   topics: V1_Topic[],
   tasks: V1_Task[],
-  taskIds: number[],
-  targetTopicId: number | undefined,
-  targetViewIndex: number | undefined,
-  targetSuperTaskId: number | undefined,
-  targetTaskId: number | undefined
+  taskIds: number[], // to be duplicated
+  targetTopicId: number | undefined | null, // topic id of task on which is dropped
+  targetViewIndex: number | undefined | null, // topic id view index on which is dropped, default = 1
+  targetSuperTaskId: number | undefined | null, // supertask in which this task is currently viewed, only used when topicId is undefined
+  targetTaskId: number | undefined | null, // the id of this task
+  addTaskAfter: boolean | undefined
 ) => {
   // Validation checks + defaults
   // Convert single items to a list
   if (!Array.isArray(taskIds)) {
     taskIds = [taskIds];
   }
-  if (targetViewIndex === undefined) {
+  if (targetViewIndex === undefined || targetViewIndex === null) {
     targetViewIndex = 1;
   }
-  if (targetTopicId === undefined && targetSuperTaskId === undefined) {
-    console.warn("No target topic or supertask specified");
+  if (targetTopicId == null && targetSuperTaskId == null) {
+    console.warn("Either a target topic or a target supertask needs to be given");
     return tasks;
   }
   let targetTopic;
   let targetSuperTask: V1_Task | undefined;
-  if (targetTopicId) {
+  if (targetTopicId != null) {
     targetTopic = findTopicByTopicIdV1(topics, targetTopicId);
     if (!targetTopic) {
       console.warn(`Target topic ${targetTopicId} does not exist.`);
       return tasks;
     }
-  } else if (targetSuperTaskId) {
+  } else if (targetSuperTaskId != null) {
     targetSuperTask = findTaskByTaskIdV1(tasks, targetSuperTaskId);
     if (!targetSuperTask) {
       console.warn(`Target super task ${targetSuperTaskId} does not exist.`);
       return tasks;
     }
+    if (
+      targetTaskId != null &&
+      !targetSuperTask.subTaskIds?.includes(targetTaskId)
+    ) {
+      console.warn(
+        `Target task ${targetTaskId} is not a subtask of target supertask ${targetSuperTaskId}.`
+      );
+      return tasks;
+    }
   }
 
-  // Copy tasks
-  let newTasks = [...tasks];
-  taskIds.forEach((taskId) => {
+  // Copy tasks, semi-deep
+  let newTasks = tasks.map(task => ({
+                  ...task,
+                  topics: [...(task.topics ?? [])],
+                  topicViewIndices: [...(task.topicViewIndices ?? [])],
+                  subTaskIds: [...(task.subTaskIds ?? [])],
+                }));
+  // To keep, when selected A,B,C, the order the same when it is dropped
+  let orderedTaskIds = addTaskAfter? [...taskIds].reverse(): [...taskIds]; 
+  orderedTaskIds.forEach((taskId) => {
+    // target task could be in the dropped tasks list
+    if (taskId === targetTaskId)
+    {
+      return; // do not handle targetTaskId
+    }
+
     const taskToDuplicate = newTasks.find((task) => task.id == taskId);
     if (!taskToDuplicate) {
       console.warn(`Task ${taskId} does not exist`);
       return tasks;
     }
-    if (targetTopicId) {
+    if (targetTopicId != null) {
       if (taskToDuplicate.topics.includes(targetTopicId)) {
         console.info(
           `Task ${taskToDuplicate.id} is already in topic ${targetTopicId}`
@@ -301,7 +324,7 @@ const duplicateTaskV1Pure = (
         targetTopicId,
         targetViewIndex
       );
-    } else if (targetSuperTaskId) {
+    } else if (targetSuperTaskId != null) {
       targetSuperTask = findTaskByTaskIdV1(newTasks, targetSuperTaskId);
       // Cycle prevention disabled for this added relationship too.
       const moveAllowed = true; // !isTaskInSubTaskTree(
@@ -330,13 +353,18 @@ const duplicateTaskV1Pure = (
           targetSuperTaskId
         );
       }
-      if (targetTaskId) {
-        // add above targeted task
+      if (targetTaskId != null) {
+        let targetTaskViewIndex = targetSuperTask?.subTaskIds.findIndex((x) => x === targetTaskId);
+        if (targetTaskViewIndex !== undefined && addTaskAfter)
+        {
+             targetTaskViewIndex+=1;
+        }
+        // add above/below (addTaskAfter) targeted task
         newTasks = insertTaskInstanceIntoTaskV1Idempotent(
           newTasks,
           taskId,
           targetSuperTaskId,
-          targetSuperTask?.subTaskIds.findIndex((x) => x === targetTaskId)
+          targetTaskViewIndex
         );
       } else {
         // add at the top

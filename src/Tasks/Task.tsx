@@ -137,18 +137,6 @@ const Task = (props) => {
     }
   };
 
-  const duplicateDropTasksBefore = (e) => {
-    // TODO:
-  };
-
-  const duplicateDropTasksInside = (e) => {
-    // TODO:
-  };
-
-  const duplicateDropTasksAfter = (e) => {
-    // TODO:
-  };
-
   function getDropZone(e) {
     const rect = e.currentTarget.getBoundingClientRect();
     // const x = e.clientX - rect.left;
@@ -262,16 +250,28 @@ const Task = (props) => {
 
   const handleTaskDuplicateDrop = (e) => {
     // A task is duplicate dragged and dropped in this task
+    const dropZone = getDropZone(e);
     if (!duplicateTask) {
       return;
     }
+    const parseNumberData = (data: string): number | undefined => {
+      if (
+        data === "" ||
+        data === "null" ||
+        data === "undefined" ||
+        data === null ||
+        data === undefined
+      ) {
+        return undefined;
+      }
+      return Number(data);
+    };
     const taskId = Number(e.dataTransfer.getData("TaskId"));
     console.info(
       `Duplicate dropped task with id ${taskId} on this topic with id ${currentTopicId}/the supertask with id ${currentSuperTaskId}`
     );
     const taskIds = [];
-    taskIds.push(taskId);
-    if (selectedTasks && selectedTasks.length > 0) {
+        if (selectedTasks && selectedTasks.length > 0) {
       selectedTasks.forEach((st) => {
         console.info(
           `Duplicating task with id ${st.taskId} to topic with id ${currentTopicId}`
@@ -279,13 +279,50 @@ const Task = (props) => {
         taskIds.push(st.taskId);
       });
     }
-    duplicateTask(
-      taskIds,
-      currentTopicId,
-      currentTopicViewIndex,
-      currentSuperTaskId,
-      id
-    );
+// check if the dragged task is already in the right location
+    const alreadyInSelection =
+      selectedTasks &&
+      selectedTasks.some(
+        (st) =>
+          st.taskId === taskId
+      );
+    if (!alreadyInSelection) {
+      // prepend the task to the input arguments
+      taskIds.unshift(taskId);
+    }
+    if (dropZone === "before")
+    {
+      // so we give the currentTopicId, the currentTopicViewIndex and the currentSuperTaskId, and the id.
+      // why do we need the id?
+      duplicateTask(
+        taskIds, // to be duplicated
+        currentTopicId, // topic id of task on which is dropped
+        currentTopicViewIndex, // topic id view index on which is dropped
+        currentSuperTaskId, // supertask in which this task is currently viewed
+        id // the id of this task
+      );
+    } else if (dropZone === "inside")
+    {
+      duplicateTask(
+        taskIds,
+        undefined, // no known topic id
+        undefined, // no known topic view index
+        id, // would be new supertask
+        undefined // unclear on what is dropped
+      );
+
+    }
+    else if (dropZone === "after")
+    {
+      duplicateTask(
+        taskIds,
+        currentTopicId,
+        currentTopicViewIndex !== undefined? currentTopicViewIndex+1 : undefined,
+        currentSuperTaskId,
+        id,
+        true
+      ); 
+    }
   };
 
   const handleDrop = (e) => {
