@@ -61,15 +61,24 @@ const TaskContent = (props) => {
     selectableTags,
     onTopicChange,
   } = props;
-//   console.debug(`Rendering TaskContent ${name}`);
+// console.debug(`Rendering TaskContent ${name}`);
   // let taskFinishStatus = FinishedState.Irrelevant;
   // let completed = (taskFinishStatus == Finished.Completed)
   const styles = fancy ? fancyStyles : simpleStyles;
 
   // Applying dynamic class names based on the classStr prop
-  const taskClassNames = [styles.task, styles[classStr]]
+  const taskClassNames = [
+styles.task,
+styles[classStr],
+    tags !== undefined && contextStyles.withTags,
+]
     .filter(Boolean)
     .join(" ");
+
+  const textBarClassNames =
+  tags === undefined
+    ? styles.textBar
+    : `${styles.textBar} ${contextStyles.text}`;
   return (
     // <div className={styles.task}>
     <div className={styles.taskContent}>
@@ -88,10 +97,7 @@ const TaskContent = (props) => {
             {foldingSymbol}
           </span>
         )}
-        <div
-          className={styles.textBar}
-          // style={{ width: textBarWidth }}
-        >
+        <div           className={textBarClassNames}        >
           <span className={styles.taskText}>
             {isEditing ? (
               <input
