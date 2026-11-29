@@ -61,17 +61,17 @@ const TaskContent = (props) => {
     selectableTags,
     onTopicChange,
   } = props;
-// console.debug(`Rendering TaskContent ${name}`);
+  // console.debug(`Rendering TaskContent ${name}`);
   // let taskFinishStatus = FinishedState.Irrelevant;
   // let completed = (taskFinishStatus == Finished.Completed)
   const styles = fancy ? fancyStyles : simpleStyles;
 
   // Applying dynamic class names based on the classStr prop
   const taskClassNames = [
-styles.task,
-styles[classStr],
+    styles.task,
+    styles[classStr],
     tags !== undefined && contextStyles.withTags,
-]
+  ]
     .filter(Boolean)
     .join(" ");
 
@@ -90,14 +90,15 @@ styles[classStr],
         {...dropHandlers}
       >
         {toggleFold && (
-          <span
+          <button
+            type="button"
             className={styles.foldingButton}
             onClick={captureClick(toggleFold)}
           >
             {foldingSymbol}
-          </span>
+          </button>
         )}
-        <div           className={textBarClassNames}        >
+        <div className={textBarClassNames}>
           <span className={styles.taskText}>
             {isEditing ? (
               <input
@@ -111,14 +112,14 @@ styles[classStr],
             )}
           </span>
           {topicPath && <span className={styles.topicPath}>{topicPath}</span>}
-{/* Review the below */}
+          {/* Review the below */}
           {parentTaskPaths?.length > 0 && (
             <span className={contextStyles.parents}>
               {parentTaskPaths.join(", ")}
             </span>
           )}
         </div>
-{/* Review the below */}
+        {/* Review the below */}
         {tags !== undefined && (
           <TaskTags
             tags={tags}
@@ -126,6 +127,7 @@ styles[classStr],
             onTopicChange={onTopicChange}
           />
         )}
+        {/* Note: we depend on this being nested inside the task for the normal draghandlers to not be called */}
         <div className={styles.buttonList}>
           {topicCount > 1 && <span>+{topicCount - 1} more</span>}
           {/* {topicCount>1 && (<button className={styles.taskComplete} onClick={()=>{}}>Delete copy</button>)} */}
@@ -143,14 +145,14 @@ styles[classStr],
               Delete task
             </button>
           )}
-{(completeTask || markTaskIrrelevant || markTaskImpossible) && (
-          <FinishTaskSplitButton
-            completeTask={completeTask}
-            markTaskIrrelevant={markTaskIrrelevant}
-            markTaskImpossible={markTaskImpossible}
-            taskFinishStatus={taskFinishStatus}
-          />
-)}
+          {(completeTask || markTaskIrrelevant || markTaskImpossible) && (
+            <FinishTaskSplitButton
+              completeTask={completeTask}
+              markTaskIrrelevant={markTaskIrrelevant}
+              markTaskImpossible={markTaskImpossible}
+              taskFinishStatus={taskFinishStatus}
+            />
+          )}
           {taskFinishStatus == FinishedState.NotFinished &&
             unplan &&
             planned && (
@@ -300,13 +302,14 @@ const FinishTaskSplitButton = (props) => {
   return (
     <div className={splitButtonStyles.splitButtonContainer}>
       <div className={splitButtonStyles.splitButton}>
+        {/* defaultAction can be undefined when the function is undefined */}
         {defaultAction && ( 
-        <button
-          onClick={captureClick(defaultAction)}
-          className={splitButtonStyles.splitButtonDefault}
-        >
-          {defaultText}
-        </button>
+          <button
+            onClick={captureClick(defaultAction)}
+            className={splitButtonStyles.splitButtonDefault}
+          >
+            {defaultText}
+          </button>
         )}
         <button
           onClick={captureClick(toggleDropdown)}
