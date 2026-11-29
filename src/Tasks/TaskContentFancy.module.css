@@ -109,11 +109,13 @@ span.buttonDuplicate:hover {
     border-bottom: 5px blue solid;
     box-shadow: 3px 5px 5px 0px rgba(0, 0, 0, 0.4);
 }
-
-
-
-
-
+.task:focus-within,
+.taskCompleted:focus-within,
+.taskPlanned:focus-within,
+.taskRepeated:focus-within,
+.taskScheduled:focus-within {
+  content-visibility: visible;
+}
 
 .taskPlanned {
     max-width: 800px;
