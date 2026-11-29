@@ -5,7 +5,7 @@ import { V1_Task } from "../Structure/V1_types.ts";
 import { FinishedState } from "../Structure/TaskInterfaces.tsx";
 import { getFreeTaskIdV1 } from "../Topics/TopicHelperV1.ts";
 
-const generateEmptyTaskV1 = (tasks: V1_Task[]) => {
+const generateEmptyTaskV1 = (tasks: V1_Task[]):V1_Task => {
   const newId = getFreeTaskIdV1(tasks);
   console.debug(`Generate empty task ${newId}`);
   const newTask = {
@@ -20,6 +20,10 @@ const generateEmptyTaskV1 = (tasks: V1_Task[]) => {
     repeated: false,
     scheduled: false,
     weekOrderIndex: 0,
+    unfolded: false,
+    dueTime: undefined,
+    transitiveDueTime: undefined,
+    lastFinished: undefined
   };
   return newTask;
 };
@@ -43,6 +47,7 @@ const insertTaskInstanceIntoTopicV1 = (
   topicId: number,
   topicViewIndex?: number
 ) => {
+
   console.info(
     `Insert task instance with task.id: ${taskId} into topic with id: ${topicId} at view index ${topicViewIndex}`
   );
@@ -53,7 +58,7 @@ const insertTaskInstanceIntoTopicV1 = (
   const newTasks = [...tasks];
   // Find all tasks that are in the topic
   const tasksInTopic = newTasks.filter((task) => task.topics.includes(topicId));
-  const thisTask = newTasks.find((task) => task.id === taskId);
+  const thisTask = newTasks.find((task) => task.id === taskId)!; 
   //Shift up all tasks at or above the topicOrderIndex
   tasksInTopic.forEach((taskInTopic) => {
     const topicIdx = taskInTopic.topics.findIndex(
@@ -148,7 +153,7 @@ const removeTaskInstanceFromTopicV1 = (
 
   const newTasks = [...tasks];
   const tasksInTopic = newTasks.filter((task) => task.topics.includes(topicId));
-  const thisTask = newTasks.find((task) => task.id === taskId);
+  const thisTask = newTasks.find((task) => task.id === taskId)!;
   const topicIdIdx = thisTask.topics.findIndex(
     (taskTopicId) => taskTopicId === topicId
   );
@@ -170,6 +175,7 @@ const removeTaskInstanceFromTopicV1 = (
 };
 
 // Assumes tha taskId exists in the tasks
+// Assumes that the superTaskId exists in the tasks
 const removeTaskInstanceFromTaskV1 = (
   tasks: V1_Task[],
   taskId: number,
@@ -180,7 +186,7 @@ const removeTaskInstanceFromTaskV1 = (
   );
 
   const newTasks = [...tasks];
-  const superTask = newTasks.find((task) => task.id === superTaskId);
+  const superTask = newTasks.find((task) => task.id === superTaskId)!;
   // let subTask = newTasks.find((task) => (task.id === taskId))
   const subTaskIdIdx = superTask.subTaskIds.findIndex(
     (subTaskId) => subTaskId === taskId

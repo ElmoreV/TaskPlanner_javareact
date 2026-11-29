@@ -34,7 +34,7 @@ const moveTaskInstanceV1Pure = (
   }
   if (!moveAllowed) {
     console.warn(
-      `Move of task id ${taskId} to task with id ${targetLocation.superTaskId} is not allowed: task already in target task subtree.`
+      `Move of task id ${taskId} to task with id ${targetLocation.type==="task"?targetLocation.superTaskId:undefined} is not allowed: task already in target task subtree.`
     );
     return { newTasks: tasks, success: false };
   }

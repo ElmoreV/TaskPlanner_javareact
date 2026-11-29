@@ -271,7 +271,7 @@ const Task = (props) => {
       `Duplicate dropped task with id ${taskId} on this topic with id ${currentTopicId}/the supertask with id ${currentSuperTaskId}`
     );
     const taskIds = [];
-        if (selectedTasks && selectedTasks.length > 0) {
+    if (selectedTasks && selectedTasks.length > 0) {
       selectedTasks.forEach((st) => {
         console.info(
           `Duplicating task with id ${st.taskId} to topic with id ${currentTopicId}`
@@ -279,7 +279,7 @@ const Task = (props) => {
         taskIds.push(st.taskId);
       });
     }
-// check if the dragged task is already in the right location
+    // check if the dragged task is already in the right location
     const alreadyInSelection =
       selectedTasks &&
       selectedTasks.some(
