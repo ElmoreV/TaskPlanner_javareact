@@ -20,6 +20,7 @@ const captureClick = (func) => {
 };
 
 const TaskContent = (props) => {
+  "use memo";
   const {
     classStr,
     selectStyle,
