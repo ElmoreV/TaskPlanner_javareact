@@ -65,3 +65,8 @@ Async tasks:
 External dependencies: tasks are dependent on resources (physical, digital or informational) of another person until they are ready to start.
 
 
+### Progression (how to measure)
+
+In Taskplanner: the only way to measure the progression of a goal, is through subgoals/tasks
+
+

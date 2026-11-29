@@ -17,3 +17,27 @@ https://gretchenrubin.com/articles/how-to-tackle-a-nagging-task-power-hour/
 2. Of course, it's good to have an overview of everything that would be good to have. You need to have some way to relax, but the exact implementation would be free.
 
 
+### Motivation/effort
+
+Some tasks are just more difficult to do
+
+- Require focus
+- Require effort
+- Are not mentally stimulating
+- Take too long without seeing results.
+
+#### Reward/Punishment
+
+- Satisfaction
+- Completion of a supertask
+- If there is no higher goal, the task is useless, or a core goal.
+
+
+#### Complexity
+
+Complexity makes the amount of time and effort spent more difficult to estimate. It might not be longer, but the actual time may just be more off from the estimated time.
+
+
+### Organization/person/group
+
+who benefits from the goal fullfillment?
