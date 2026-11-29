@@ -13,24 +13,24 @@ const EMPTY_PARENT_PATHS: string[] = [];
 const EMPTY_TAGS: [] = [];
 
 // Each chip contains its tag ID, full path, and displayed label.
-  //map of: {id, {id,name,full_path,[id1,id2]}}
+//map of: {id, {id,name,full_path,[id1,id2]}}
 // Returns [{id:1, "parent1/tagName", "parent1/tagName"},..] when showFullTagPaths is true
 // Returns [{id:1, "parent1/tagName", "tagName"},..] when showFullTagPaths is false
 const buildTaskTags = (
-topicIds: readonly number[],
-tagsById,
-showFullTagPaths: boolean
+  topicIds: readonly number[],
+  tagsById,
+  showFullTagPaths: boolean
 ): { id: TagID; path: string; label: string }[] =>
   topicIds.map((topicId) => {
-const id = topicId as TagID;
+    const id = topicId as TagID;
     const tag = tagsById.get(id);
-    const       path: string = tag?.path || `Unknown tag (${id})`;
-    const       label: string = tag
-        ? showFullTagPaths
-          ? tag.path
-          : tag.name
-        : `Unknown tag (${id})`;
-    return { id, path, label     };
+    const path: string = tag?.path || `Unknown tag (${id})`;
+    const label: string = tag
+      ? showFullTagPaths
+        ? tag.path
+        : tag.name
+      : `Unknown tag (${id})`;
+    return { id, path, label };
   });
 
 // Returns a cached FUNCTIOON
@@ -108,15 +108,15 @@ const AllTasksList = ({
     setFilterSettings
   );
   const { isTaskVisible } = taskFilter;
-// The filter reads only the ID; V1 stores it as an ordinary number.
+  // The filter reads only the ID; V1 stores it as an ordinary number.
   const visibleTasks = tasks.filter((task) =>
-isTaskVisible({ id: task.id as TaskID })
-);
+    isTaskVisible({ id: task.id as TaskID })
+  );
 
   // Prepare task display data
   // Needed for performance
   const tasksById = new Map<TaskID, V1_Task>(
-tasks.map((task) => [task.id as TaskID, task])
+    tasks.map((task) => [task.id as TaskID, task])
   );
   // Needs a better name
   const selectableTags = useMemo(() => getSelectableTags(topics), [topics]);
@@ -125,7 +125,7 @@ tasks.map((task) => [task.id as TaskID, task])
     () => new Map(selectableTags.map((tag) => [tag.id, tag])),
     [selectableTags]
   );
-  
+
   const tagsByTaskId = useMemo(
     () => new Map(tasks.map((task) => [
       task.id as TaskID,
@@ -144,11 +144,11 @@ tasks.map((task) => [task.id as TaskID, task])
 
   // Rendering tasks
   const renderTask = (
-task: V1_Task,
-supertasks: readonly TaskID[] = []
+    task: V1_Task,
+    supertasks: readonly TaskID[] = []
   ): ReactElement => {
 
-const taskId = task.id as TaskID;
+    const taskId = task.id as TaskID;
     const currentPath = [...supertasks, taskId];
     // Deduplicate subTaskIds (or empty)
     // Filter id for
