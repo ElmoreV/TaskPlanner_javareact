@@ -5,6 +5,7 @@ import styles from "./TaskTags.module.css";
 
 // Supplying tags enables display; supplying options and a callback enables editing.
 const TaskTags = ({ tags, selectableTags, onTopicChange }) => {
+  "use memo";
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [expanded, setExpanded] = useState(new Set());
