@@ -63,7 +63,12 @@ const getMoveTasks = (
       return;
     }
 
-    let newTasks = [...tasks];
+    let newTasks = tasks.map((task) => ({
+      ...task,
+      topics: [...task.topics],
+      topicViewIndices: [...task.topicViewIndices],
+      subTaskIds: task.subTaskIds && [...task.subTaskIds],
+    }));
     if (targetTopicId !== undefined && targetTopicId !== null) {
       const targetTopic = findTopicByTopicIdV1(topics, targetTopicId);
       if (!targetTopic) {
@@ -204,7 +209,11 @@ const getDuplicateTask = (
     }
 
     // Copy tasks
-    let newTasks = [...tasks];
+    let newTasks = tasks.map((task) => ({
+      ...task,
+      topics: [...task.topics],
+      topicViewIndices: [...task.topicViewIndices],
+    }));
     taskIds.forEach((taskId) => {
       const task_to_change = newTasks.find((task) => task.id == taskId);
       if (task_to_change.topics.includes(targetTopicId)) {
@@ -253,7 +262,11 @@ const getAddTask = (
     // Find tasks in the topic
     // generate a new task
     // insert it into the new topic
-    let newTasks = [...tasks];
+    let newTasks = tasks.map((task) => ({
+      ...task,
+      topics: [...task.topics],
+      topicViewIndices: [...task.topicViewIndices],
+    }));
     const topic = findTopicByTopicIdV1(topics, topicId);
     if (!topic) {
       return;
@@ -894,7 +907,11 @@ const getDeleteTopic = (
     // Filter out any topic that is a subtopic of topicId, recursively
     newTopics = disconnectTopicsByIdV1_r(newTopics, topicId);
     // Removing task instances
-    const newTasks = [...appData.tasks];
+    const newTasks = appData.tasks.map((task) => ({
+      ...task,
+      topics: [...task.topics],
+      topicViewIndices: [...task.topicViewIndices],
+    }));
     // Filter tasks that have overlap in idList and task.topics
     const tasksToRemove = newTasks.filter((task) =>
       task.topics.some((taskTopicId) => idList.includes(taskTopicId))
@@ -931,7 +948,11 @@ const getSpawnNewTask = (
     // Spawn a new task in the same topics
     // Just below the old source task in Topic View
     // And below the old source task in the Planned View
-    let newTasks = [...tasks];
+    let newTasks = tasks.map((task) => ({
+      ...task,
+      topics: [...task.topics],
+      topicViewIndices: [...task.topicViewIndices],
+    }));
     const spawnedTask = generateEmptyTaskV1(tasks);
     spawnedTask.name = sourceTask.name + " spawn";
     newTasks = addOrphanTasktoTaskListV1(newTasks, spawnedTask);
