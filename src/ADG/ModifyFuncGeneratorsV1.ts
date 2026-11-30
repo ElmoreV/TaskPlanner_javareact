@@ -888,14 +888,13 @@ const getDeleteTopic = (
     // 1. Find all topic ids that will be removed
     // 2. Remove topic id and its subtopics from topics
     // 3. Remove the topic ids from all relevant tasks
-    // 4. Remove empty tasks
 
     // Find all topic ids that will be removed
     const idList = findAllSubtopicIds(newTopics, topicId);
     // Filter out any topic that is a subtopic of topicId, recursively
     newTopics = disconnectTopicsByIdV1_r(newTopics, topicId);
     // Removing task instances
-    let newTasks = [...appData.tasks];
+    const newTasks = [...appData.tasks];
     // Filter tasks that have overlap in idList and task.topics
     const tasksToRemove = newTasks.filter((task) =>
       task.topics.some((taskTopicId) => idList.includes(taskTopicId))
@@ -912,14 +911,6 @@ const getDeleteTopic = (
       });
     });
 
-    // Filter out tasks without instances (not inside any topic OR in any supertask)
-    const subTaskIds = newTasks.reduce<number[]>(
-      (acc, curr) => acc.concat(curr.subTaskIds),
-      []
-    );
-    newTasks = newTasks.filter(
-      (task) => task.topics.length > 0 || subTaskIds.includes(task.id)
-    );
     console.info(
       "Length of tasks before deletion/length of tasks after deletion"
     );
