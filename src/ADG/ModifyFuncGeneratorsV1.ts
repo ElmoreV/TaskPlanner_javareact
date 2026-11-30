@@ -441,8 +441,8 @@ const getMoveTopicNextTo = (
       target_topic.id
     );
     // Cannot move a topic into one of its sub(sub)topics
-    if (is_sub_topic) {
-      console.log("Cannot move a topic to its own subtopic");
+    if (target_topic.id === source_id || is_sub_topic) {
+      console.warn("Cannot move a topic to its own subtopic");
       return;
     }
     // If the target topic is the sources topic direct supertopic, also don't do it
