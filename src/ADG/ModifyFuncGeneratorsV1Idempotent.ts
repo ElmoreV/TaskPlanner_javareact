@@ -14,10 +14,14 @@ type TaskInstanceLocation =
   | { type: "task"; superTaskId: number }
   | { type: "topic"; topicId: number };
 
+type TaskInstanceSource = 
+  | TaskInstanceLocation
+  | {type: "none"};
+
 const moveTaskInstanceV1Pure = (
   tasks: V1_Task[],
   taskId: number,
-  sourceLocation: TaskInstanceLocation,
+  sourceLocation: TaskInstanceSource,
   targetLocation: TaskInstanceLocation,
   targetViewIndex: number | undefined,
   targetTaskId: number | undefined,
@@ -60,6 +64,9 @@ const moveTaskInstanceV1Pure = (
       taskId,
       sourceLocation.superTaskId
     );
+  } else if (sourceLocation.type === "none")
+  {
+    // Do nothing, it doesn't need to be 'removed'
   }
   // Adding to destination location (task or topic)
   if (targetLocation.type === "topic") {
@@ -219,14 +226,13 @@ const moveTasksV1Pure = (
   }
   for (const idx of indices) {
     const taskId = taskIds[idx];
-    let sourceLocation: TaskInstanceLocation;
+    let sourceLocation: TaskInstanceSource;
     if (sourceTopicIds[idx] !== undefined) {
       sourceLocation = { type: "topic", topicId: sourceTopicIds[idx] };
     } else if (sourceSuperTaskIds[idx] !== undefined) {
       sourceLocation = { type: "task", superTaskId: sourceSuperTaskIds[idx] };
     } else {
-      console.warn(`No source (task or topic) defined for  ${taskId}.`);
-      return tasks; //abort
+      sourceLocation = {type: "none"}
     }
 
     const result = moveTaskInstanceV1Pure(
