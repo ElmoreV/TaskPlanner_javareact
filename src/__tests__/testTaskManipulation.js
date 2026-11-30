@@ -1,5 +1,6 @@
 import structuredClone from "@ungap/structured-clone";
-import { getDeleteTopic } from "../ADG/ModifyFuncGeneratorsV1";
+import { getDeleteTopic, getMoveTasks } from "../ADG/ModifyFuncGeneratorsV1";
+import { removeTaskInstanceFromTaskV1 } from "../ADG/ModifyTaskTopicAdgElementsV1";
 
 //1. Prepare a tasks/topics example
 const tasks = [
@@ -105,6 +106,7 @@ it("deleteTopic_happy_path", () => {
     },
   ]);
   expect(newTasks).toEqual([
+    { ...tasks[0], topics: [], topicViewIndices: [] },
     {
       name: "Outer Wilds",
       id: 1,
@@ -114,7 +116,103 @@ it("deleteTopic_happy_path", () => {
       completed: false,
       thisWeek: false,
     },
+    { ...tasks[2], topics: [], topicViewIndices: [] },
+    { ...tasks[3], topics: [], topicViewIndices: [] },
   ]);
+});
+
+const makeTask = (id, properties = {}) => ({
+  id,
+  name: `Task ${id}`,
+  topics: [],
+  topicViewIndices: [],
+  subTaskIds: [],
+  ...properties,
+});
+
+it("keeps orphan records and shared subtasks when deleting topics", () => {
+  const appData = {
+    topics: [
+      { id: 10, subtopics: [{ id: 11, subtopics: [] }] },
+      { id: 20, subtopics: [] },
+      { id: 30, subtopics: [] },
+    ],
+    tasks: [
+      makeTask(0, { subTaskIds: [3] }),
+      makeTask(1, {
+        topics: [10, 11],
+        topicViewIndices: [1, 1],
+        subTaskIds: [2],
+        repeated: true,
+      }),
+      makeTask(2),
+      makeTask(3),
+      makeTask(4, {
+        topics: [30, 11],
+        topicViewIndices: [7, 2],
+        subTaskIds: [2],
+      }),
+    ],
+  };
+  let result;
+
+  getDeleteTopic((next) => { result = next; }, appData, 10)();
+
+  const expectedTasks = [
+    makeTask(0, { subTaskIds: [3] }),
+    makeTask(1, { subTaskIds: [2], repeated: true }),
+    makeTask(2),
+    makeTask(3),
+    makeTask(4, {
+      topics: [30],
+      topicViewIndices: [7],
+      subTaskIds: [2],
+    }),
+  ];
+  expect(result.tasks).toEqual(expectedTasks);
+  expect(result.topics.map((topic) => topic.id)).toEqual([20, 30]);
+
+  getDeleteTopic((next) => { result = next; }, result, 20)();
+
+  expect(result.tasks).toEqual(expectedTasks);
+  expect(result.topics.map((topic) => topic.id)).toEqual([30]);
+});
+
+it("reports a missing subtask relationship without removing a sibling", () => {
+  const sourceTasks = [makeTask(1, { subTaskIds: [2, 3] }), makeTask(2), makeTask(3)];
+  const error = jest.spyOn(console, "error").mockImplementation(() => {});
+
+  try {
+    const once = removeTaskInstanceFromTaskV1(sourceTasks, 2, 1);
+    const twice = removeTaskInstanceFromTaskV1(once, 2, 1);
+
+    expect(twice.find((task) => task.id === 1).subTaskIds).toEqual([3]);
+    expect(error).toHaveBeenCalledWith("Task 2 is not a subtask of task 1.");
+  } finally {
+    error.mockRestore();
+  }
+});
+
+it("removes both distinct source relationships for a shared selected task", () => {
+  const sourceTasks = [
+    makeTask(1, { subTaskIds: [2, 3] }),
+    makeTask(2),
+    makeTask(3),
+    makeTask(4, { subTaskIds: [2, 5] }),
+    makeTask(5),
+  ];
+  let result;
+
+  getMoveTasks([{ id: 20, subtopics: [] }], sourceTasks, (next) => { result = next; })(
+    [2, 2], [NaN, null], [1, 4], 20, 1, null
+  );
+
+  expect(result.find((task) => task.id === 1).subTaskIds).toEqual([3]);
+  expect(result.find((task) => task.id === 4).subTaskIds).toEqual([5]);
+  expect(result.find((task) => task.id === 2)).toMatchObject({
+    topics: [20],
+    topicViewIndices: [1],
+  });
 });
 
 import { getAddSubtopic } from "../ADG/ModifyFuncGeneratorsV1";
