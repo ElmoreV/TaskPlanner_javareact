@@ -64,13 +64,13 @@ const getMoveTasks = (
     }
 
     let newTasks = [...tasks];
-    if (targetTopicId) {
+    if (targetTopicId !== undefined && targetTopicId !== null) {
       const targetTopic = findTopicByTopicIdV1(topics, targetTopicId);
       if (!targetTopic) {
         console.warn(`Target topic ${targetTopicId} does not exist.`);
         return;
       }
-    } else if (targetTaskId) {
+    } else if (targetTaskId !== undefined && targetTaskId !== null) {
       const targetTask = findTaskByTaskIdV1(tasks, targetTaskId);
       if (!targetTask) {
         console.warn(`Target super task ${targetTaskId} does not exist.`);
@@ -87,7 +87,7 @@ const getMoveTasks = (
       const sourceTopicId = sourceTopicIds[idx];
       const sourceTaskId = sourceTaskIds[idx];
       let moveAllowed = true;
-      if (targetTaskId) {
+      if (targetTaskId !== undefined && targetTaskId !== null) {
         moveAllowed = !isTaskInSubTaskTrees(tasks, targetTaskId, [taskId]);
       }
       if (!moveAllowed) {
@@ -97,7 +97,7 @@ const getMoveTasks = (
       }
 
       // Removing from source location (task or topic)
-      if (sourceTopicId) {
+      if (sourceTopicId !== undefined && sourceTopicId !== null) {
         if (moveAllowed) {
           newTasks = removeTaskInstanceFromTopicV1(
             newTasks,
@@ -105,7 +105,7 @@ const getMoveTasks = (
             sourceTopicId
           );
         }
-      } else if (sourceTaskId) {
+      } else if (sourceTaskId !== undefined && sourceTaskId !== null) {
         if (moveAllowed) {
           newTasks = removeTaskInstanceFromTaskV1(
             newTasks,
@@ -118,7 +118,7 @@ const getMoveTasks = (
         // return
       }
       // Adding to destination location (task or topic)
-      if (targetTopicId) {
+      if (targetTopicId !== undefined && targetTopicId !== null) {
         // If the task is already in the targetTopic, remove it
         const taskTopics = newTasks.find((task) => task.id == taskId);
         if (taskTopics.topics.includes(targetTopicId)) {
@@ -136,7 +136,7 @@ const getMoveTasks = (
           targetTopicId,
           targetViewIndex
         );
-      } else if (targetTaskId) {
+      } else if (targetTaskId !== undefined && targetTaskId !== null) {
         // If task already in target supertask, remove it
         if (moveAllowed) {
           const superTask = newTasks.find((task) => task.id === targetTaskId);
