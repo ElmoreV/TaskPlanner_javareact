@@ -204,7 +204,7 @@ it("removes both distinct source relationships for a shared selected task", () =
   let result;
 
   getMoveTasks([{ id: 20, subtopics: [] }], sourceTasks, (next) => { result = next; })(
-    [2, 2], [NaN, null], [1, 4], 20, 1, null
+    [2, 2], [undefined, null], [1, 4], 20, 1, null
   );
 
   expect(result.find((task) => task.id === 1).subTaskIds).toEqual([3]);
