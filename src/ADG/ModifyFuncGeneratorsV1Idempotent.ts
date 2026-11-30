@@ -1,5 +1,5 @@
 import { V1_Task, V1_Topic } from "../Structure/V1_types.ts";
-import { findTaskByTaskIdV1, findTopicByTopicIdV1 } from "./FindItemsV1.ts";
+import { findTaskByTaskIdV1, findTopicByTopicIdV1, isTaskInSubTaskTrees } from "./FindItemsV1.ts";
 import {
   addOrphanTasktoTaskListV1,
   deleteEntireTaskV1,
@@ -27,10 +27,7 @@ const moveTaskInstanceV1Pure = (
   let moveAllowed = true;
   if (targetLocation.type === "task") {
     // Cycle prevention disabled; should check reachability from task to target.
-    // TODO: This is actually not the right check.
-    // Something like moving task A into  Task1 should be possible
-    // even if TaskA in Task2 in Task1
-    moveAllowed = true; //!isTaskInSubTaskTree(tasks, targetSuperTaskId, taskId);
+    moveAllowed = !isTaskInSubTaskTrees(tasks, targetLocation.superTaskId, [taskId]);
   }
   if (!moveAllowed) {
     console.warn(
@@ -179,32 +176,38 @@ const moveTasksV1Pure = (
     );
     return tasks;
   }
-  let newTasks = [...tasks];
+  // Atomic operations mutate task objects and their arrays.
+  let newTasks = tasks.map((task) => ({
+    ...task,
+    topics: [...(task.topics ?? [])],
+    topicViewIndices: [...(task.topicViewIndices ?? [])],
+    subTaskIds: [...(task.subTaskIds ?? [])],
+  }));
+  let targetLocation: TaskInstanceLocation;
   if (targetTopicId !== undefined) {
     const targetTopic = findTopicByTopicIdV1(topics, targetTopicId);
     if (!targetTopic) {
       console.warn(`Target topic ${targetTopicId} does not exist.`);
       return tasks;
     }
+    targetLocation = { type: "topic", topicId: targetTopicId };
   } else if (targetSuperTaskId !== undefined) {
     const targetTask = findTaskByTaskIdV1(tasks, targetSuperTaskId);
     if (!targetTask) {
       console.warn(`Target super task ${targetSuperTaskId} does not exist.`);
       return tasks;
     }
+    targetLocation = { type: "task", superTaskId: targetSuperTaskId };
+    const moveAllowed = !isTaskInSubTaskTrees(tasks,targetSuperTaskId,taskIds)
+    if (!moveAllowed)
+    {
+      return tasks;
+    }
+
   } else {
     console.warn(
       "Either targetSuperTaskId or targetTopicId needs to be specified."
     );
-    return tasks;
-  }
-  let targetLocation: TaskInstanceLocation;
-  if (targetTopicId !== undefined) {
-    targetLocation = { type: "topic", topicId: targetTopicId };
-  } else if (targetSuperTaskId !== undefined) {
-    targetLocation = { type: "task", superTaskId: targetSuperTaskId };
-  } else {
-    console.warn(`No target (task or topic) defined move.`);
     return tasks;
   }
 
@@ -288,6 +291,14 @@ const duplicateTaskV1Pure = (
       );
       return tasks;
     }
+    const duplicationAllowed = !isTaskInSubTaskTrees(tasks,targetSuperTaskId,taskIds) 
+    if (!duplicationAllowed) {
+    console.warn(
+      `Duplication of ${taskIds} into ${targetSuperTaskId} would cause a cycle. Preventing duplication.`
+    );
+    return tasks;
+  }
+
   }
 
   // Copy tasks, semi-deep
@@ -327,11 +338,11 @@ const duplicateTaskV1Pure = (
     } else if (targetSuperTaskId != null) {
       targetSuperTask = findTaskByTaskIdV1(newTasks, targetSuperTaskId);
       // Cycle prevention disabled for this added relationship too.
-      const moveAllowed = true; // !isTaskInSubTaskTree(
-      //   newTasks,
-      //   targetSuperTaskId,
-      //   taskId
-      // );
+      const moveAllowed = !isTaskInSubTaskTrees(
+        newTasks,
+        targetSuperTaskId,
+        [taskId],
+      );
       if (!moveAllowed) {
         console.warn(
           `Move of task id ${taskId} to task with id ${targetSuperTaskId} is not allowed: task already in target task subtree.`

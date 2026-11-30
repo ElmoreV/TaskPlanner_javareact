@@ -7,10 +7,10 @@ import {
   disconnectTopicsByIdV1_r,
 } from "../Topics/TopicHelperV1.ts";
 import {
+  isTaskInSubTaskTrees,
   findSupertopicByTopicIdV1,
   findTaskByTaskIdV1,
   findTopicByTopicIdV1,
-  isTaskInSubTaskTree,
 } from "./FindItemsV1.ts";
 import {
   addOrphanTasktoTaskListV1,
@@ -88,8 +88,7 @@ const getMoveTasks = (
       const sourceTaskId = sourceTaskIds[idx];
       let moveAllowed = true;
       if (targetTaskId) {
-        // Wrong direction for cycle prevention; failure only logs a warning.
-        moveAllowed = !isTaskInSubTaskTree(tasks, targetTaskId, taskId);
+        moveAllowed = !isTaskInSubTaskTrees(tasks, targetTaskId, [taskId]);
       }
       if (!moveAllowed) {
         console.warn(
@@ -152,15 +151,14 @@ const getMoveTasks = (
               targetTaskId
             );
           }
-          // TODO: prevent a cycle to exist (task1<-task2<-task1<-task2<-...)
           if (superTask.subTaskIds === undefined) {
             superTask.subTaskIds = [];
           }
           console.log(superTask);
-          const alreadyExisting = isTaskInSubTaskTree(
+          const alreadyExisting = isTaskInSubTaskTrees(
             tasks,
-            targetTaskId,
-            taskId
+            taskId,
+            [targetTaskId],
           );
           console.log(alreadyExisting);
           console.log(

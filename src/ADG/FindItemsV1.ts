@@ -15,7 +15,7 @@ const findTopicByTopicIdV1R = (
     if (topic_res) {
       // console.debug('Bubble up');
       return topic_res;
-    }
+    } 
   }
   return null;
 };
@@ -41,7 +41,7 @@ const findSupertopicByTopicIdV1_r = (
       .filter((s) => s);
     console.debug(topic_res);
     if (topic_res.length > 0) {
-      console.debug("Bubble up");
+      console.debug("Bubble up"); 
       return topic_res[0];
     }
   }
@@ -89,31 +89,39 @@ const findTopicsByTaskIdV1 = (
 };
 
 // Assumes a DAG; no cycle guard.
-export const isTaskInSubTaskTree: (
+export const isTaskInSubTaskTrees: (
   tasks: V1_Task[],
-  rootTaskId: number,
-  taskIdToSearch: number
-) => boolean = (tasks, rootTaskId, taskIdToSearch) => {
-  if (rootTaskId === taskIdToSearch) {
-    return true;
-  }
-  const rootTask = findTaskByTaskIdV1(tasks, rootTaskId);
-  if (rootTask === undefined) {
-    console.warn(
-      `Searched for task with id ${rootTaskId} but could not find it.`
-    );
-    return false;
-  }
-  if (rootTask.subTaskIds === undefined) {
-    console.warn(`the task ${rootTaskId} has no subTaskIds`);
-    return false;
-  } else if (rootTask.subTaskIds.includes(taskIdToSearch)) {
-    return true;
-  } else {
-    return rootTask.subTaskIds
-      .map((st) => isTaskInSubTaskTree(tasks, st, taskIdToSearch))
-      .reduce((acc, curr) => (curr ? acc || curr : acc), false);
-  }
+  superTaskId: number,
+  taskIds: number[],
+) => boolean = (tasks, superTaskId, taskIds) => {
+   // Question of: will putting any of taskIds inside targetSuperTaskId create a cycle?
+   // is the same as: does any of the descendants from taskIds contain the targetSuperTaskId?
+   const tasksById = new Map(tasks.map(task => [task.id, task]));
+   // Queue of ids to check that will be inside the supertask
+   const pendingIds = [...new Set(taskIds)];
+   // Ids that have been queued already onces
+   const visitedIds = new Set(pendingIds);
+ 
+   while (pendingIds.length > 0) {
+     // take an id from the queue
+     const taskId = pendingIds.pop()!;
+ 
+     // if the id that should be inside IS the superTask
+     // there is a cycle!
+     if (taskId === superTaskId) return true;
+ 
+     
+     for (const subTaskId of tasksById.get(taskId)?.subTaskIds ?? []) {
+       // loop through the subtaskIds
+       // don't queue it again
+       if (visitedIds.has(subTaskId)) continue;
+       // add the subtasks to list of already queued taskIds
+       visitedIds.add(subTaskId);
+       // and add it to the queued ids.
+       pendingIds.push(subTaskId);
+     }
+   }
+   return false;
 };
 
 export { findTopicByTopicIdV1 };
