@@ -82,10 +82,22 @@ const Topic = (props) => {
   // }
 
   const handleTaskDrop = (e) => {
+    const parseNumberData = (data) => {
+      if (
+        data === "" ||
+        data === "null" ||
+        data === "undefined" ||
+        data === null ||
+        data === undefined
+      ) {
+        return undefined;
+      }
+      return Number(data);
+    };
     const task_id = Number(e.dataTransfer.getData("TaskId"));
     const oldTopicName = e.dataTransfer.getData("TopicName");
-    const oldTopicId = Number(e.dataTransfer.getData("TopicId"));
-    const oldSuperTaskId = Number(e.dataTransfer.getData("SuperTaskId"));
+    const oldTopicId = parseNumberData(e.dataTransfer.getData("TopicId"));
+    const oldSuperTaskId = parseNumberData(e.dataTransfer.getData("SuperTaskId"));
 
     console.debug(task_id);
 
@@ -99,10 +111,6 @@ const Topic = (props) => {
     const oldTopicIds = [];
     const oldSuperTaskIds = [];
 
-    taskIds.push(task_id);
-    oldTopicIds.push(oldTopicId);
-    oldSuperTaskIds.push(oldSuperTaskId);
-
     console.log(selectedTasks);
     if (selectedTasks && selectedTasks.length > 0) {
       selectedTasks.forEach((st) => {
@@ -110,9 +118,20 @@ const Topic = (props) => {
           `Changing topic of task with id ${st.taskId} from topic with id ${st.topicId} to topic with id ${id}`
         );
         taskIds.push(st.taskId);
-        oldTopicIds.push(st.topicId);
-        oldSuperTaskIds.push(st.superTaskId);
+        oldTopicIds.push(parseNumberData(st.topicId));
+        oldSuperTaskIds.push(parseNumberData(st.superTaskId));
       });
+    }
+    const alreadyInSelection = selectedTasks && selectedTasks.some(
+      (st) =>
+        st.taskId === task_id &&
+        parseNumberData(st.topicId) === oldTopicId &&
+        parseNumberData(st.superTaskId) === oldSuperTaskId
+    );
+    if (!alreadyInSelection) {
+      taskIds.unshift(task_id);
+      oldTopicIds.unshift(oldTopicId);
+      oldSuperTaskIds.unshift(oldSuperTaskId);
     }
     if (moveTasks) {
       // Always move the tasks to the top (index = 1)

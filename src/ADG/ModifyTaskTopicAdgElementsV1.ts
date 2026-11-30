@@ -191,6 +191,10 @@ const removeTaskInstanceFromTaskV1 = (
   const subTaskIdIdx = superTask.subTaskIds.findIndex(
     (subTaskId) => subTaskId === taskId
   );
+  if (subTaskIdIdx === -1) {
+    console.error(`Task ${taskId} is not a subtask of task ${superTaskId}.`);
+    return tasks;
+  }
 
   // Remove subTask
   superTask.subTaskIds.splice(subTaskIdIdx, 1);
