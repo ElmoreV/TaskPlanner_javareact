@@ -23,7 +23,7 @@ const AddTaskView = (props) => {
   );
   const { topics, tasks } = appData;
   const setTasks = (newTasks) => {
-    setAppData({ tasks: newTasks, ...appData });
+    setAppData({ ...appData, tasks: newTasks });
   };
   console.debug("Rendering AddTaskView");
 
