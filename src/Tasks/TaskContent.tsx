@@ -4,6 +4,7 @@
 // Instead, make it a prop of the TaskContent
 
 import React, { useState } from "react";
+import deleteIcon from "./delete.svg";
 import fancyStyles from "./TaskContentFancy.module.css";
 import simpleStyles from "./TaskContentSimple.module.css";
 import splitButtonStyles from "./SplitButton.module.css";
@@ -142,7 +143,13 @@ const TaskContent = (props) => {
               className={styles.taskDelete}
               onClick={captureClick(deleteTask)}
             >
-              Delete task
+              <img
+                src={deleteIcon}
+                alt="Delete task"
+                width={18.5}
+                height={18.5}
+                style={{ display: "block"}}
+              />
             </button>
           )}
           {(completeTask || markTaskIrrelevant || markTaskImpossible) && (
