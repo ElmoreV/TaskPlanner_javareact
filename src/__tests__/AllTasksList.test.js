@@ -435,6 +435,78 @@ test("browsing and keyboard selection keep the picker open; full paths affect al
   ).toHaveLength(3);
 });
 
+test("inherited tags include all supertasks, precede direct tags and avoid duplicates", () => {
+  const data = makeData();
+  data.tasks[0] = {
+    ...data.tasks[0],
+    topics: [11, 12],
+    topicViewIndices: [1, 1],
+    unfolded: false,
+  };
+  data.tasks[2] = {
+    ...data.tasks[2],
+    topics: [11],
+    topicViewIndices: [2],
+    completed: true,
+  };
+  data.tasks.push(makeTask(5, "Grandparent", {
+    topics: [13],
+    topicViewIndices: [1],
+    subTaskIds: [1, 3],
+    unfolded: false,
+  }));
+  const before = JSON.stringify(data);
+  render(<Harness initialData={data} />);
+  toggleFinishedStatuses();
+  const child = topRows()[1];
+  const chips = () => within(child).getAllByTitle(/^(Grappig|Activiteiten\/Kopen|Werk)$/);
+  const inherited = screen.getByRole("checkbox", { name: "Show inherited tags" });
+  expect(inherited).not.toBeChecked();
+  expect(chips().map((chip) => chip.textContent)).toEqual(["Grappig"]);
+
+  fireEvent.click(inherited);
+  expect(chips().map((chip) => chip.textContent)).toEqual(["Kopen", "Werk", "Grappig"]);
+  expect(chips()[0]).toHaveClass("inherited");
+  expect(chips()[1]).toHaveClass("inherited");
+  expect(chips()[2]).not.toHaveClass("inherited");
+  fireEvent.click(screen.getByRole("checkbox", { name: "Show full tag paths" }));
+  expect(chips().map((chip) => chip.textContent)).toEqual([
+    "Activiteiten/Kopen", "Werk", "Grappig",
+  ]);
+  fireEvent.click(inherited);
+  expect(chips().map((chip) => chip.textContent)).toEqual(["Grappig"]);
+  expect(JSON.stringify(data)).toBe(before);
+});
+
+test("the picker edits only direct assignments while inherited tags stay visible", () => {
+  const data = makeData();
+  data.tasks[0] = {
+    ...data.tasks[0],
+    topics: [12],
+    topicViewIndices: [1],
+    unfolded: false,
+  };
+  data.tasks[1] = { ...data.tasks[1], topicViewIndices: [2] };
+  data.tasks[2] = { ...data.tasks[2], unfolded: false };
+  render(<Harness initialData={data} />);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Show inherited tags" }));
+  const child = topRows()[1];
+  fireEvent.click(within(child).getByRole("button", { name: "+Tag" }));
+  const assigned = within(child).getByRole("checkbox", { name: "Grappig Grappig" });
+  expect(assigned).toBeChecked();
+  expect(within(child).getByTitle("Grappig")).not.toHaveClass("inherited");
+
+  fireEvent.click(assigned);
+  expect(assigned).not.toBeChecked();
+  expect(within(child).getByTitle("Grappig")).toHaveClass("inherited");
+  expect(within(child).queryByTitle("Grappig").querySelector("button")).toBeNull();
+  expect(within(topRows()[0]).getByTitle("Grappig")).not.toHaveClass("inherited");
+  fireEvent.click(assigned);
+  expect(assigned).toBeChecked();
+  expect(within(child).getAllByTitle("Grappig")).toHaveLength(1);
+  expect(within(child).getByTitle("Grappig")).not.toHaveClass("inherited");
+});
+
 test.each([true, false])(
   "task rows only expose folding and tagging actions (fancy=%s)",
   (fancy) => {

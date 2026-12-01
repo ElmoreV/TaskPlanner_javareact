@@ -14,7 +14,7 @@ const TaskTags = ({ tags, selectableTags, onTopicChange }) => {
   const searchRef = useRef(null);
   const popupId = useId();
   const editable = selectableTags !== undefined && !!onTopicChange;
-  const selectedIds = tags.map((tag) => tag.id);
+  const selectedIds = tags.filter((tag) => !tag.inherited).map((tag) => tag.id);
 
   useEffect(() => {
     if (!open) return;
@@ -124,7 +124,7 @@ const TaskTags = ({ tags, selectableTags, onTopicChange }) => {
       {tags.map((tag) => (
         <span
           key={tag.id}
-          className={styles.chip}
+          className={tag.inherited ? `${styles.chip} ${styles.inheritedChip}` : styles.chip}
           title={tag.path}
           tabIndex={0}
         >

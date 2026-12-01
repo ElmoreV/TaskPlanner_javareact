@@ -21,6 +21,12 @@
   overflow-wrap: anywhere;
 }
 
+.inheritedChip {
+  border: 1px dashed currentColor;
+  background: transparent;
+  opacity: 0.75;
+}
+
 .addTag {
   cursor: pointer;
   white-space: nowrap;

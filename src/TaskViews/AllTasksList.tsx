@@ -5,6 +5,7 @@ import { createParentTaskPathLookupV1 } from "../ADG/FindItemsV1";
 import { getSelectableTags } from "../Tasks/TaskTagHelpers.js";
 import FilterBar from "../Filters/FilterBar";
 import { useTaskFilter } from "../Filters/useTaskFilter";
+import { collectReachableIds, createGraphLinks } from "../Filters/filterGraph";
 import { View } from "../Structure/View";
 import type { TaskID, TagID } from "../Structure/IDs.ts";
 import type { V1_Task, V1_Topic } from "../Structure/V1_types.ts";
@@ -46,6 +47,7 @@ const AllTasksList = ({
   // View settings
   const [showFullTagPaths, setShowFullTagPaths] = useState(false);
   const [showFullParentPaths, setShowFullParentPaths] = useState(false);
+  const [showInheritedTags, setShowInheritedTags] = useState(false);
 
   //Filtering
   const taskFilter = useTaskFilter(
@@ -73,16 +75,37 @@ const AllTasksList = ({
     [selectableTags]
   );
 
-  const tagsByTaskId = useMemo(
-    () => new Map(tasks.map((task) => [
-      task.id as TaskID,
-      task.topics.length
+  // With inheritance enabled, changing full tag paths also rebuilds the graph
+  // and traverses every task's supertasks. Memoizing IDs apart from chip formatting
+  // could avoid this repeated work; its cost has not been measured.
+  const tagsByTaskId = useMemo(() => {
+    // Use the complete graph, including hidden and folded supertasks.
+    const parents = showInheritedTags
+      ? createGraphLinks(tasks.map((task) => ({
+          id: task.id as TaskID,
+          childIds: (task.subTaskIds || []) as TaskID[],
+        }))).parents
+      : undefined;
+    return new Map(tasks.map((task) => {
+      const taskId = task.id as TaskID;
+      const directTags = task.topics.length
         ? buildTaskTags(task.topics, tagsById, showFullTagPaths)
-        : EMPTY_TAGS,
-    ])),
-    [tasks, tagsById, showFullTagPaths]
-  );
+        : EMPTY_TAGS;
+      if (!parents) return [taskId, directTags];
 
+      const directTagIds = new Set(task.topics);
+      const supertaskIds = collectReachableIds([taskId], parents);
+      supertaskIds.delete(taskId);
+      const inheritedTagIds = [...new Set(
+        [...supertaskIds].flatMap((id) => tasksById.get(id)?.topics ?? [])
+      )].filter((id) => !directTagIds.has(id));
+      const inheritedTags = buildTaskTags(inheritedTagIds, tagsById, showFullTagPaths)
+        .map((tag) => ({ ...tag, inherited: true }));
+      return [taskId, inheritedTags.length ? [...inheritedTags, ...directTags] : directTags];
+    }));
+  }, [tasks, tasksById, tagsById, showFullTagPaths, showInheritedTags]);
+
+  
   // Review: needs documentation
   const getParentTaskPaths = useMemo(
     () => createParentTaskPathLookupV1(tasks),
@@ -137,6 +160,14 @@ const AllTasksList = ({
   return (
     <div className="task-list" role="region" aria-label="All tasks">
       <FilterBar taskFilter={taskFilter}>
+        <label>
+          <input
+            type="checkbox"
+            checked={showInheritedTags}
+            onChange={(event) => setShowInheritedTags(event.target.checked)}
+          />
+          Show inherited tags
+        </label>
         <label>
           <input
             type="checkbox"
