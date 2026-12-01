@@ -176,7 +176,7 @@ test("partial label search produces exact removable chips without changing the t
   expect(JSON.stringify(data)).toBe(before);
 });
 
-test("tag matching defaults to every selected tag and can switch to any tag", () => {
+test("tag matching defaults to every selected tag and can switch to any or none", () => {
   const initialData = {
     topics: [...data.topics, { id: 20, name: "Home", subtopics: [] }],
     tasks: [
@@ -200,9 +200,11 @@ test("tag matching defaults to every selected tag and can switch to any tag", ()
   expect(screen.getByTestId("visible-tasks")).toHaveTextContent(/^3$/);
   fireEvent.change(matchMode, { target: { value: "any" } });
   expect(screen.getByTestId("visible-tasks")).toHaveTextContent(/^1,2,3$/);
+  fireEvent.change(matchMode, { target: { value: "none" } });
+  expect(screen.getByTestId("visible-tasks")).toHaveTextContent(/^4$/);
   fireEvent.change(matchMode, { target: { value: "every" } });
   expect(screen.getByTestId("visible-tasks")).toHaveTextContent(/^3$/);
-  fireEvent.change(matchMode, { target: { value: "any" } });
+  fireEvent.change(matchMode, { target: { value: "none" } });
   fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
   openGroup("Tag matching");
   expect(matchMode).toHaveValue("every");

@@ -220,9 +220,10 @@ test("matching subtags broadens both tag and task matches", () => {
 });
 
 test.each([
-  ["every", [4, 5]],
-  ["any", [1, 2, 3, 4, 5]],
-])("selected tags combine with %s matching", (matchMode, expected) => {
+  ["every", [4, 5], [4]],
+  ["any", [1, 2, 3, 4, 5], [1, 3, 4, 5]],
+  ["none", [6], [2, 6]],
+])("selected tags combine with %s matching", (matchMode, expected, withoutSubtags) => {
   const tasks = [
     task(1, { topics: [10] }),
     task(2, { topics: [11] }),
@@ -240,7 +241,28 @@ test.each([
         tags: { selectedIds: [10, 20], matchMode, includeSubtags: false },
       })
     )
-  ).toEqual(matchMode === "every" ? [4] : [1, 3, 4, 5]);
+  ).toEqual(withoutSubtags);
+});
+
+test("none matching preserves unrestricted searches and respects supertask tags", () => {
+  const tasks = [
+    task(1, { topics: [10], subTaskIds: [2] }),
+    task(2),
+    task(3, { topics: [20] }),
+  ];
+  expect(ids(apply(tasks, { tags: { matchMode: "none" } }))).toEqual([1, 2, 3]);
+  expect(
+    ids(apply(tasks, { tags: { pathQuery: "absent", matchMode: "none" } }))
+  ).toEqual([1, 2, 3]);
+  expect(
+    ids(apply(tasks, { tags: { selectedIds: [10], matchMode: "none" } }))
+  ).toEqual([2, 3]);
+  expect(
+    ids(apply(tasks, {
+      tasks: { tagSource: "taskAndSupertasks" },
+      tags: { selectedIds: [10], matchMode: "none" },
+    }))
+  ).toEqual([3]);
 });
 
 test("selected tags require every condition by default while relevant tags retain each scope", () => {
@@ -428,11 +450,12 @@ test.each([
 );
 
 test.each([
-  ["every", [3]],
-  ["any", [2, 3]],
+  ["every", [3], [10, 20]],
+  ["any", [2, 3], [10, 20]],
+  ["none", [1], [10, 11, 20]],
 ])(
   "persistent tag-path search combines with selections using %s matching",
-  (matchMode, expected) => {
+  (matchMode, expected, expectedTagIds) => {
     const tasks = [
       task(1, { topics: [11] }),
       task(2, { topics: [20] }),
@@ -450,7 +473,7 @@ test.each([
       },
     });
     expect(ids(acrossAssignments)).toEqual(expected);
-    expect(acrossAssignments.tagIds).toEqual([10, 20]);
+    expect(acrossAssignments.tagIds).toEqual(expectedTagIds);
   }
 );
 
