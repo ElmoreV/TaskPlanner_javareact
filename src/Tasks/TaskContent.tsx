@@ -138,20 +138,6 @@ const TaskContent = (props) => {
             </span>
           )}
 
-          {deleteTask && (
-            <button
-              className={styles.taskDelete}
-              onClick={captureClick(deleteTask)}
-            >
-              <img
-                src={deleteIcon}
-                alt="Delete task"
-                width={18.5}
-                height={18.5}
-                style={{ display: "block"}}
-              />
-            </button>
-          )}
           {(completeTask || markTaskIrrelevant || markTaskImpossible) && (
             <FinishTaskSplitButton
               completeTask={completeTask}
@@ -258,6 +244,20 @@ const TaskContent = (props) => {
               <option value="2month">In 2 months</option>
               <option value="3month">In 3 months</option>
             </select>
+          )}
+                    {deleteTask && (
+            <button
+              className={styles.taskDelete}
+              onClick={captureClick(deleteTask)}
+            >
+              <img
+                src={deleteIcon}
+                alt="Delete task"
+                width={18.5}
+                height={18.5}
+                style={{ display: "block"}}
+              />
+            </button>
           )}
         </div>
       </div>
