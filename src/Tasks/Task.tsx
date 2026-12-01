@@ -10,8 +10,8 @@ import { convertDueDateNameToSeconds, getFutureDate } from "../Timing.ts";
 
 // Outside of component to prevent rerender
 const SELECTED_STYLE = {
-      outline: "dashed 2px", // border affects the total size of the element
-    };
+  outline: "dashed 2px", // border affects the total size of the element
+};
 const UNSELECTED_STYLE = {};
 
 // Outside of component to prevent recreation during every rerender (improve memoization)
@@ -27,7 +27,7 @@ const captureClick = (func) => {
   return wrapper;
 };
 
-const captureClick1= captureClick(() =>{});
+const captureClick1 = captureClick(() => {});
 
 const Task = (props) => {
   const {
@@ -77,7 +77,6 @@ const Task = (props) => {
 
   if (taskFinishStatus === undefined) {
     // TODO: implement something here
-    
   }
 
   const [isEditing, setIsEditing] = useState(false);
@@ -100,8 +99,6 @@ const Task = (props) => {
       setTaskFinishStatus(id, FinishedState.Impossible);
     }
   };
-
-
 
   const handleDragStart = (e) => {
     setIsDragging(true);
@@ -159,10 +156,8 @@ const Task = (props) => {
       return;
     }
 
-    const { taskIds, 
-      sourceTopicIds, 
-      sourceSuperTaskIds 
-    } = getSourceInfoFromDraggedTasks(e.dataTransfer, selectedTasks)
+    const { taskIds, sourceTopicIds, sourceSuperTaskIds } =
+      getSourceInfoFromDraggedTasks(e.dataTransfer, selectedTasks);
 
     console.log(taskIds, sourceTopicIds, sourceSuperTaskIds);
 
@@ -212,9 +207,12 @@ const Task = (props) => {
     if (!duplicateTask) {
       return;
     }
-    const {taskIds} = getSourceInfoFromDraggedTasks(e.dataTransfer,selectedTasks,true)
-    if (dropZone === "before")
-    {
+    const { taskIds } = getSourceInfoFromDraggedTasks(
+      e.dataTransfer,
+      selectedTasks,
+      true
+    );
+    if (dropZone === "before") {
       // so we give the currentTopicId, the currentTopicViewIndex and the currentSuperTaskId, and the id.
       // why do we need the id?
       duplicateTask(
@@ -224,8 +222,7 @@ const Task = (props) => {
         currentSuperTaskId, // supertask in which this task is currently viewed
         id // the id of this task
       );
-    } else if (dropZone === "inside")
-    {
+    } else if (dropZone === "inside") {
       duplicateTask(
         taskIds,
         undefined, // no known topic id
@@ -233,18 +230,17 @@ const Task = (props) => {
         id, // would be new supertask
         undefined // unclear on what is dropped
       );
-
-    }
-    else if (dropZone === "after")
-    {
+    } else if (dropZone === "after") {
       duplicateTask(
         taskIds,
         currentTopicId,
-        currentTopicViewIndex !== undefined? currentTopicViewIndex+1 : undefined,
+        currentTopicViewIndex !== undefined
+          ? currentTopicViewIndex + 1
+          : undefined,
         currentSuperTaskId,
         id,
         true
-      ); 
+      );
     }
   };
 
@@ -302,7 +298,7 @@ const Task = (props) => {
     class_str = "taskIncompleteParent";
   }
 
-  let selectStyle = selected? SELECTED_STYLE : UNSELECTED_STYLE;
+  let selectStyle = selected ? SELECTED_STYLE : UNSELECTED_STYLE;
   let dueTimeStr: string | undefined = undefined;
   if (currentDueTime) {
     dueTimeStr = translateTimeDifference(currentDueTime);
@@ -322,9 +318,6 @@ const Task = (props) => {
     // TODO: set focus on text edit box
   };
 
-
-
-
   const inputRef = useRef(null);
   useEffect(() => {
     if (isEditing && inputRef.current) {
@@ -332,7 +325,6 @@ const Task = (props) => {
       inputRef.current.select();
     }
   }, [isEditing]); // Dependency array ensures this runs only when isEditing changes
-
 
   const unselect = (func) => {
     const wrapper = (e) => {
@@ -361,12 +353,11 @@ const Task = (props) => {
           onDragLeave: handleDragLeave,
         };
   const textEditHandlers = useMemo(() => {
-
     const handleChange = (e) => {
       console.info(e.target.value);
       setTaskName(id, e.target.value);
     };
-    const handleBlur =() => {
+    const handleBlur = () => {
       setIsDraggingAllowed(true);
       setIsEditing(false);
     };
@@ -382,11 +373,11 @@ const Task = (props) => {
     };
 
     return {
-    onChange: handleChange,
-    onBlur: handleBlur,
-    onKeyDown: handleKeyDown,
+      onChange: handleChange,
+      onBlur: handleBlur,
+      onKeyDown: handleKeyDown,
       onClick: captureClick1,
-    }
+    };
   }, [setTaskName, id]);
 
   let selectHandlers = undefined;
@@ -478,7 +469,8 @@ const Task = (props) => {
       }
       duplicateDragHandlers={duplicateDragHandlers}
       removeInstance={
-        removeInstance && unselect(() => removeInstance(id, currentTopicId, currentSuperTaskId))
+        removeInstance &&
+        unselect(() => removeInstance(id, currentTopicId, currentSuperTaskId))
       }
       fancy={fancy}
       onDueDateChange={setDueTime ? onDueDateChange : undefined}

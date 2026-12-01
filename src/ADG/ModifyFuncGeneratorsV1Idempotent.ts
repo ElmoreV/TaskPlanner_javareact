@@ -1,5 +1,9 @@
 import { V1_Task, V1_Topic } from "../Structure/V1_types.ts";
-import { findTaskByTaskIdV1, findTopicByTopicIdV1, isTaskInSubTaskTrees } from "./FindItemsV1.ts";
+import {
+  findTaskByTaskIdV1,
+  findTopicByTopicIdV1,
+  isTaskInSubTaskTrees,
+} from "./FindItemsV1.ts";
 import {
   addOrphanTasktoTaskListV1,
   deleteEntireTaskV1,
@@ -14,9 +18,7 @@ type TaskInstanceLocation =
   | { type: "task"; superTaskId: number }
   | { type: "topic"; topicId: number };
 
-type TaskInstanceSource = 
-  | TaskInstanceLocation
-  | {type: "none"};
+type TaskInstanceSource = TaskInstanceLocation | { type: "none" };
 
 const moveTaskInstanceV1Pure = (
   tasks: V1_Task[],
@@ -31,11 +33,13 @@ const moveTaskInstanceV1Pure = (
   let moveAllowed = true;
   if (targetLocation.type === "task") {
     // Cycle prevention disabled; should check reachability from task to target.
-    moveAllowed = !isTaskInSubTaskTrees(tasks, targetLocation.superTaskId, [taskId]);
+    moveAllowed = !isTaskInSubTaskTrees(tasks, targetLocation.superTaskId, [
+      taskId,
+    ]);
   }
   if (!moveAllowed) {
     console.warn(
-      `Move of task id ${taskId} to task with id ${targetLocation.type==="task"?targetLocation.superTaskId:undefined} is not allowed: task already in target task subtree.`
+      `Move of task id ${taskId} to task with id ${targetLocation.type === "task" ? targetLocation.superTaskId : undefined} is not allowed: task already in target task subtree.`
     );
     return { newTasks: tasks, success: false };
   }
@@ -64,8 +68,7 @@ const moveTaskInstanceV1Pure = (
       taskId,
       sourceLocation.superTaskId
     );
-  } else if (sourceLocation.type === "none")
-  {
+  } else if (sourceLocation.type === "none") {
     // Do nothing, it doesn't need to be 'removed'
   }
   // Adding to destination location (task or topic)
@@ -158,11 +161,10 @@ const moveTasksV1Pure = (
   // Validation checks + defaults
   if (!Array.isArray(taskIds)) {
     taskIds = [taskIds];
-  } else if (taskIds.length === 0)
-  {
-     return tasks;
+  } else if (taskIds.length === 0) {
+    return tasks;
   }
-  
+
   // normalize all nulls to undefined
   if (targetTopicId === null) targetTopicId = undefined;
   if (targetViewIndex === null) targetViewIndex = undefined;
@@ -209,12 +211,14 @@ const moveTasksV1Pure = (
       return tasks;
     }
     targetLocation = { type: "task", superTaskId: targetSuperTaskId };
-    const moveAllowed = !isTaskInSubTaskTrees(tasks,targetSuperTaskId,taskIds)
-    if (!moveAllowed)
-    {
+    const moveAllowed = !isTaskInSubTaskTrees(
+      tasks,
+      targetSuperTaskId,
+      taskIds
+    );
+    if (!moveAllowed) {
       return tasks;
     }
-
   } else {
     console.warn(
       "Either targetSuperTaskId or targetTopicId needs to be specified."
@@ -236,7 +240,7 @@ const moveTasksV1Pure = (
     } else if (sourceSuperTaskIds[idx] !== undefined) {
       sourceLocation = { type: "task", superTaskId: sourceSuperTaskIds[idx] };
     } else {
-      sourceLocation = {type: "none"}
+      sourceLocation = { type: "none" };
     }
 
     const result = moveTaskInstanceV1Pure(
@@ -270,15 +274,16 @@ const duplicateTaskV1Pure = (
   // Convert single items to a list
   if (!Array.isArray(taskIds)) {
     taskIds = [taskIds];
-  } else if (taskIds.length === 0)
-  {
-     return tasks;
+  } else if (taskIds.length === 0) {
+    return tasks;
   }
   if (targetViewIndex === undefined || targetViewIndex === null) {
     targetViewIndex = 1;
   }
   if (targetTopicId == null && targetSuperTaskId == null) {
-    console.warn("Either a target topic or a target supertask needs to be given");
+    console.warn(
+      "Either a target topic or a target supertask needs to be given"
+    );
     return tasks;
   }
   let targetTopic;
@@ -304,29 +309,31 @@ const duplicateTaskV1Pure = (
       );
       return tasks;
     }
-    const duplicationAllowed = !isTaskInSubTaskTrees(tasks,targetSuperTaskId,taskIds) 
-    if (!duplicationAllowed) {
-    console.warn(
-      `Duplication of ${taskIds} into ${targetSuperTaskId} would cause a cycle. Preventing duplication.`
+    const duplicationAllowed = !isTaskInSubTaskTrees(
+      tasks,
+      targetSuperTaskId,
+      taskIds
     );
-    return tasks;
-  }
-
+    if (!duplicationAllowed) {
+      console.warn(
+        `Duplication of ${taskIds} into ${targetSuperTaskId} would cause a cycle. Preventing duplication.`
+      );
+      return tasks;
+    }
   }
 
   // Copy tasks, semi-deep
-  let newTasks = tasks.map(task => ({
-                  ...task,
-                  topics: [...(task.topics ?? [])],
-                  topicViewIndices: [...(task.topicViewIndices ?? [])],
-                  subTaskIds: [...(task.subTaskIds ?? [])],
-                }));
+  let newTasks = tasks.map((task) => ({
+    ...task,
+    topics: [...(task.topics ?? [])],
+    topicViewIndices: [...(task.topicViewIndices ?? [])],
+    subTaskIds: [...(task.subTaskIds ?? [])],
+  }));
   // To keep, when selected A,B,C, the order the same when it is dropped
-  let orderedTaskIds = addTaskAfter? [...taskIds].reverse(): [...taskIds]; 
+  let orderedTaskIds = addTaskAfter ? [...taskIds].reverse() : [...taskIds];
   orderedTaskIds.forEach((taskId) => {
     // target task could be in the dropped tasks list
-    if (taskId === targetTaskId)
-    {
+    if (taskId === targetTaskId) {
       return; // do not handle targetTaskId
     }
 
@@ -351,11 +358,9 @@ const duplicateTaskV1Pure = (
     } else if (targetSuperTaskId != null) {
       targetSuperTask = findTaskByTaskIdV1(newTasks, targetSuperTaskId);
       // Cycle prevention disabled for this added relationship too.
-      const moveAllowed = !isTaskInSubTaskTrees(
-        newTasks,
-        targetSuperTaskId,
-        [taskId],
-      );
+      const moveAllowed = !isTaskInSubTaskTrees(newTasks, targetSuperTaskId, [
+        taskId,
+      ]);
       if (!moveAllowed) {
         console.warn(
           `Move of task id ${taskId} to task with id ${targetSuperTaskId} is not allowed: task already in target task subtree.`
@@ -378,10 +383,11 @@ const duplicateTaskV1Pure = (
         );
       }
       if (targetTaskId != null) {
-        let targetTaskViewIndex = targetSuperTask?.subTaskIds.findIndex((x) => x === targetTaskId);
-        if (targetTaskViewIndex !== undefined && addTaskAfter)
-        {
-             targetTaskViewIndex+=1;
+        let targetTaskViewIndex = targetSuperTask?.subTaskIds.findIndex(
+          (x) => x === targetTaskId
+        );
+        if (targetTaskViewIndex !== undefined && addTaskAfter) {
+          targetTaskViewIndex += 1;
         }
         // add above/below (addTaskAfter) targeted task
         newTasks = insertTaskInstanceIntoTaskV1Idempotent(
@@ -468,9 +474,8 @@ const removeSubtaskV1Pure = (
   if (!superTask?.subTaskIds?.includes(taskId)) return tasks;
 
   // The atomic removal mutates the supertask's subTaskIds.
-  const tasksCopy = tasks.map((task) => task === superTask
-    ? { ...task, subTaskIds: [...task.subTaskIds] }
-    : task
+  const tasksCopy = tasks.map((task) =>
+    task === superTask ? { ...task, subTaskIds: [...task.subTaskIds] } : task
   );
   return removeTaskInstanceFromTaskV1(tasksCopy, taskId, superTaskId);
 };

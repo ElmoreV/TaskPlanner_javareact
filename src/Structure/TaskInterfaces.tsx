@@ -10,4 +10,4 @@ export type SelectedCategoryTask = {
   topicId?: number;
   topicViewIndex?: number;
   superTaskId?: number;
-}
+};

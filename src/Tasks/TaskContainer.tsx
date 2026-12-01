@@ -7,7 +7,7 @@ import {
   duplicateTaskV1Pure,
   moveTasksV1Pure,
   removeSubtaskV1Pure,
-setTaskTopicV1Pure,
+  setTaskTopicV1Pure,
 } from "../ADG/ModifyFuncGeneratorsV1Idempotent.ts";
 
 import Task from "./Task.tsx";
@@ -27,21 +27,19 @@ import { TASK_CONFIG_BY_VIEW } from "./taskSettings";
 import type { SelectedCategoryTask } from "../Structure/TaskInterfaces.tsx";
 
 const addTaskToSelection = (
-selectedTasks: SelectedCategoryTask[],
-  taskId:number,
-  topicId?:number,
-  topicViewIndex?:number,
-  superTaskId?:number
-):SelectedCategoryTask[] => {
+  selectedTasks: SelectedCategoryTask[],
+  taskId: number,
+  topicId?: number,
+  topicViewIndex?: number,
+  superTaskId?: number
+): SelectedCategoryTask[] => {
   const newSelectedTasks = [...selectedTasks];
-  newSelectedTasks.push(
-    {
-      taskId,
-      topicId,
-      topicViewIndex,
-      superTaskId,
-    }
-  );
+  newSelectedTasks.push({
+    taskId,
+    topicId,
+    topicViewIndex,
+    superTaskId,
+  });
   return newSelectedTasks;
 };
 const deleteTaskFromSelection = (
@@ -112,7 +110,7 @@ const useCallbackifyTopics = (fn, setAppData) => {
 // Do NOT add any defaults here, they will force a rerender of Task unnecessarily
 export default function TaskContainer(props) {
   const {
-view,
+    view,
     task,
     topic,
     superTask,
@@ -122,7 +120,7 @@ view,
     selectedTasks,
     setSelectedTasks,
     fancy,
-//Review the below
+    //Review the below
     parentTaskPaths,
     tags,
     selectableTags,
@@ -176,12 +174,14 @@ view,
 
   const moveTasks = useCallbackifyTopics(moveTasksV1Pure, setAppData);
   const duplicateTask = useCallbackifyTopics(duplicateTaskV1Pure, setAppData);
-const setTaskTopicCallback = useCallbackifyTopics(setTaskTopicV1Pure, setAppData);
+  const setTaskTopicCallback = useCallbackifyTopics(
+    setTaskTopicV1Pure,
+    setAppData
+  );
   const onTopicChangeCallback = useCallback(
-    (topicId, assigned) => 
-      setTaskTopicCallback(task.id, topicId,assigned),
+    (topicId, assigned) => setTaskTopicCallback(task.id, topicId, assigned),
     [setTaskTopicCallback, task.id]
-  )
+  );
 
   const removeInstanceCallback = useCallback(
     (taskId, topicId, superTaskId) => {
@@ -214,43 +214,50 @@ const setTaskTopicCallback = useCallbackifyTopics(setTaskTopicV1Pure, setAppData
       taskTopics={task.topics}
       taskLastCompletion={
         features.includes("lastCompletion") ? task.lastFinished : undefined
-}
+      }
       setTaskFinishStatus={
-        features.includes("finishStatus") ? setTaskFinishStatusCallback : undefined
-}
+        features.includes("finishStatus")
+          ? setTaskFinishStatusCallback
+          : undefined
+      }
       currentTopicViewIndex={topic && findTopicViewIdx(topic.id, task)}
       currentTopicName={topic && topic.name}
       currentTopicId={topic && topic.id}
       currentSuperTaskId={superTask && superTask.id}
-      setTaskName={features.includes("rename") ? setTaskNameCallback : undefined}
+      setTaskName={
+        features.includes("rename") ? setTaskNameCallback : undefined
+      }
       deleteTask={features.includes("delete") ? deleteTask : undefined}
       addSubTask={features.includes("addSubtask") ? addNewSubtask : undefined}
       hasSubTasks={task.subTaskIds && task.subTaskIds.length > 0}
       completeTask={
         features.includes("complete") ? completeTaskCallback : undefined
-}
+      }
       plan={features.includes("plan") ? planTaskCallback : undefined}
       unplan={features.includes("plan") ? unplanTaskCallback : undefined}
       toggleRepeatTask={
         features.includes("repeat") ? toggleRepeatTaskCallback : undefined
-}
+      }
       addToSelection={
         features.includes("selection") ? addTaskToSelectionCallback : undefined
-}
+      }
       deleteFromSelection={
-        features.includes("selection") ? deleteTaskFromSelectionCallback : undefined
-}
+        features.includes("selection")
+          ? deleteTaskFromSelectionCallback
+          : undefined
+      }
       selected={
-features.includes("selection") &&
-        Boolean(selectedTasks.find(
-          (st) =>
-            st.taskId == task.id &&
-            (!topic || st.topicId == topic.id) &&
-            (!superTask || st.superTaskId == superTask.id)
+        features.includes("selection") &&
+        Boolean(
+          selectedTasks.find(
+            (st) =>
+              st.taskId == task.id &&
+              (!topic || st.topicId == topic.id) &&
+              (!superTask || st.superTaskId == superTask.id)
+          )
+            ? true
+            : false
         )
-          ? true
-          : false
-)
       }
       selectedTasks={selectedTasks}
       // addToSelection={() => addTaskToSelection(selectedTasks, setSelectedTasks, task.id, topic && topic.id, topic && findTopicViewIdx(topic.id, task), superTask && superTask.id)}
@@ -259,25 +266,27 @@ features.includes("selection") &&
       duplicateTask={features.includes("duplicate") ? duplicateTask : undefined}
       // Remove only this task instance when another one with a topic or a supertask exists.
       removeInstance={
-        features.includes("removeInstance") && (topic || superTask) && hasMultipleConnections
+        features.includes("removeInstance") &&
+        (topic || superTask) &&
+        hasMultipleConnections
           ? removeInstanceCallback
           : undefined
       }
       fancy={fancy}
       toggleFold={
         features.includes("fold") ? toggleFoldTaskCallback : undefined
-}
+      }
       unfolded={task.unfolded}
-      setDueTime={features.includes("deadline") ? setTaskDueTimeCallback : undefined}
+      setDueTime={
+        features.includes("deadline") ? setTaskDueTimeCallback : undefined
+      }
       currentDueTime={task.dueTime}
       // Review the below
       parentTaskPaths={parentTaskPaths}
       tags={tags}
       selectableTags={selectableTags}
       onTopicChange={
-        features.includes("tagEditing")
-          ? onTopicChangeCallback
-          : undefined
+        features.includes("tagEditing") ? onTopicChangeCallback : undefined
       }
     />
   );

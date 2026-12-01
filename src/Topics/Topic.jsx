@@ -80,9 +80,8 @@ const Topic = (props) => {
   // }
 
   const handleTaskDrop = (e) => {
-    const {taskIds, 
-      sourceTopicIds, 
-      sourceSuperTaskIds} = getSourceInfoFromDraggedTasks(e.dataTransfer,selectedTasks)
+    const { taskIds, sourceTopicIds, sourceSuperTaskIds } =
+      getSourceInfoFromDraggedTasks(e.dataTransfer, selectedTasks);
     if (moveTasks) {
       // Always move the tasks to the top (index = 1)
       moveTasks(taskIds, sourceTopicIds, sourceSuperTaskIds, id, 1, null);
@@ -90,7 +89,11 @@ const Topic = (props) => {
   };
 
   const handleTaskDuplicateDrop = (e) => {
-    const {taskIds} = getSourceInfoFromDraggedTasks(e.dataTransfer,selectedTasks,true)
+    const { taskIds } = getSourceInfoFromDraggedTasks(
+      e.dataTransfer,
+      selectedTasks,
+      true
+    );
     duplicateTask(taskIds, id);
   };
 

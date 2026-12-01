@@ -49,8 +49,7 @@ const getMoveTasks = (
 
     if (!Array.isArray(taskIds)) {
       taskIds = [taskIds];
-    } else if (taskIds.length === 0)
-    {
+    } else if (taskIds.length === 0) {
       return tasks; // nothing to move!
     }
     if (!Array.isArray(sourceTopicIds)) {
@@ -163,11 +162,9 @@ const getMoveTasks = (
             superTask.subTaskIds = [];
           }
           console.log(superTask);
-          const alreadyExisting = isTaskInSubTaskTrees(
-            tasks,
-            taskId,
-            [targetTaskId],
-          );
+          const alreadyExisting = isTaskInSubTaskTrees(tasks, taskId, [
+            targetTaskId,
+          ]);
           console.log(alreadyExisting);
           console.log(
             `Task ${taskId} already exists somewhere within task ${targetTaskId}`
@@ -201,8 +198,7 @@ const getDuplicateTask = (
     // Convert single items to a list
     if (!Array.isArray(taskIds)) {
       taskIds = [taskIds];
-    }  else if (taskIds.length === 0)
-    {
+    } else if (taskIds.length === 0) {
       return tasks; // nothing to duplicate!
     }
     if (targetViewIndex === undefined) {
@@ -360,7 +356,10 @@ const getMoveTopic = (
     }
     console.info(target_topic);
 
-    const is_sub_topic = findTopicByTopicIdV1(source_topic.subtopics, target_id);
+    const is_sub_topic = findTopicByTopicIdV1(
+      source_topic.subtopics,
+      target_id
+    );
     if (is_sub_topic) {
       console.log("Cannot move a topic to its own subtopic");
       return;
