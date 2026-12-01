@@ -265,6 +265,8 @@ const taskMatchesTags = (effectiveTagIds: ReadonlySet<TagID>,
   const matchesScope = (scope: ReadonlySet<TagID>): boolean =>
     [...effectiveTagIds].some((id) => scope.has(id));
 
+  if (tagMatchModeSetting === "none") return !tagScopes.some(matchesScope);
+
   return tagMatchModeSetting === "any"
     ? tagScopes.some(matchesScope)
     : tagScopes.every(matchesScope);

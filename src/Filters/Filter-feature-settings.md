@@ -27,7 +27,7 @@
 | `tagSelection` | `match.tags.selectedIds` | `[]` (none selected) | **Search tags** — select matching tag suggestions; selected tags appear as removable buttons |
 | `tagPathSearch` | `match.tags.pathQuery` | `""` (empty) | **Search tags** — text input that directly filters by tag-path substring |
 | `tagMatching` | `match.tasks.tagged` | `"any"` | **Task filters → Has tags** — All tasks, Tagged only, Untagged only |
-| `tagMatching` | `match.tags.matchMode` | `"every"` | **Tag matching → Show tasks that match** — Every tag, Any tag |
+| `tagMatching` | `match.tags.matchMode` | `"every"` | **Tag matching → Show tasks that match** — Every tag, Any tag, No tag |
 | `tagMatching` | `match.tags.includeSubtags` | `true` | **Tag matching → Include tasks with subtags** — checkbox (on/off) |
 | `tagMatching` | `match.tasks.tagSource` | `"task"` | **Tag matching → Also match tags on supertasks** — checkbox (on/off) |
 | `taskContext` | `context.tasks` | `"none"` | **Display → Show tasks** — Results only, Results and all supertasks, Results and all subtasks, Results, all supertasks and all subtasks |
@@ -58,7 +58,7 @@ Views not listed here (`VIEW_ADD_TASKS`, `VIEW_TAG_ALL_TASKS`, and `VIEW_TASK_GR
 
 | Settings involved | Interaction |
 | --- | --- |
-| `match.tags.matchMode` + `match.tags.selectedIds` + `match.tags.pathQuery` | **Every tag** requires each separately selected tag **AND** at least one tag matching the path query (if present). **Any tag** requires any selected tag **OR** one tag matching the path query. Empty conditions are ignored. |
+| `match.tags.matchMode` + `match.tags.selectedIds` + `match.tags.pathQuery` | **Every tag** requires each separately selected tag **AND** at least one tag matching the path query (if present). **Any tag** requires any selected tag **OR** one tag matching the path query. **None of the tags** rejects tasks matching any selected tag or the path query. All modes respect subtag inclusion and the selected tag source. Empty conditions are ignored. |
 | `presentation.tags = "automatic"` + search fields | Automatic displays **all tags** when task text, tag path query, and selected tag IDs are all empty; otherwise **relevant tags**. Other active filters (such as status or deadline) do not independently switch it to relevant mode. |
 | `tagSelection` + `tagPathSearch` | Selecting a suggested tag **clears `match.tags.pathQuery`** (`selectTagForFilter`). Any typed tag-query condition is removed at that moment and must be re-entered to combine it with the selected tags. |
 
@@ -66,7 +66,7 @@ Views not listed here (`VIEW_ADD_TASKS`, `VIEW_TAG_ALL_TASKS`, and `VIEW_TASK_GR
 
 | Settings involved | Interaction / potential conflict |
 | --- | --- |
-| `match.tasks.tagged = "no"` **and** a nonempty `match.tags.selectedIds` or `match.tags.pathQuery` | **Actual contradiction:** the task must have no *effective* tags, but the tag-selection/query condition requires at least one effective matching tag. No task can match both. |
+| `match.tasks.tagged = "no"` **and** a nonempty `match.tags.selectedIds` or `match.tags.pathQuery` | With **Every tag** or **Any tag**, the task must have no *effective* tags, but the tag-selection/query condition requires at least one effective matching tag. No task can match both. **None of the tags** allows untagged tasks. |
 | `match.tags.includeSubtags` vs. `context.tags.includeSubtags` | These similarly named checkboxes do **different jobs**: **Include tasks with subtags** changes which *tasks* match; **Show subtags in results** adds *tags to the display* and does not change task matching. match.tags.includeSubtags also expands displayed tag matches in Relevant mode. With its default true, subtags can appear even when **Show subtags in results** is unchecked.|
 | `context.tasks` vs. any task-matching setting | `ancestors`, `descendants`, or `both` adds related tasks to the display **even if those additional tasks fail the filters**. Only `none` limits visible tasks strictly to matches. |
 | `match.tasks.tagSource = "taskAndSupertasks"` + `match.tasks.tagged` or tag criteria | Tag checks use the task's own tags **plus** all supertasks' tags, including the **Has tags** setting. A task with no own tags can count as tagged. |

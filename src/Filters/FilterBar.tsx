@@ -423,6 +423,7 @@ const FilterBar = ({ taskFilter, children }: FilterBarProps): React.JSX.Element 
                 >
                   <option value="every">Every tag</option>
                   <option value="any">Any tag</option>
+                  <option value="none">No tags</option>
                 </select>
               </label>
 

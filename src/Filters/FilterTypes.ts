@@ -80,7 +80,7 @@ export interface TaskMatchCriteria {
   tagged: FilterChoice;
 }
 
-export type TagMatchMode = "every"| "any";
+export type TagMatchMode = "every" | "any" | "none";
 
 export interface TagMatchCriteria {
   selectedIds: readonly TagID[];
