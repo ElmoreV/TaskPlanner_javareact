@@ -95,6 +95,28 @@ Please do not use aria-xx or add many small tooltips or extra text underneath al
 
 TaskContainer requires a view configured in TASK_CONFIG_BY_VIEW in src/Tasks/taskSettings.ts. Its feature list selects the callbacks passed to Task; setAppData only supplies the updater. Categorize retains its existing actions, selection and last-completion display. AllTasksList enables folding and tag editing and supplies setAppData for the container's callbacks. The picker sends onTopicChange(topicId, assigned) for a single membership. TaskContainer uses useCallbackifyTopics with setTaskTopicV1Pure in ADG/ModifyFuncGeneratorsV1Idempotent.ts. That helper checks task/topic existence and current membership, copies task objects and membership arrays, and delegates to the existing atomic insert/remove operations. New memberships insert at position 1; unrelated and unknown memberships are preserved. `parentTaskPaths` supplies ancestor labels, `tags` supplies tag chips, and `selectableTags` supplies picker options. `Task` and `TaskContent` omit controls when their callbacks are absent.
 
+Categorize has an X beside + Duplicate + to remove the current topic or
+supertask connection while preserving the task and its subtasks. It appears
+when direct topic memberships plus immediate supertasks total more than one.
+Count connections in the complete data, independently of filters and folds.
+A task with one topic and one supertask gets an X on both occurrences; its
+subtask with only that task as a supertask gets no X merely from appearing twice.
+
+Both views reuse createParentTaskPathLookupV1 in ADG/FindItemsV1.ts, memoized by
+the tasks array. Keep it in that existing lookup module, not a separate
+TaskParentPathsV1 file. Categorize uses the short-path result (fullPaths=false)
+to calculate hasMultipleConnections without displaying parent labels. Short
+paths retain one entry per immediate supertask, even with identical names;
+full paths count ancestor routes and cannot be used to count direct connections.
+
+Use one removeInstance capability and callback through Task and TaskContent;
+no current view needs separate tagRemoval/subtaskRemoval capabilities or button
+callbacks. TaskContainer routes to setTaskTopicV1Pure or removeSubtaskV1Pure in
+ADG/ModifyFuncGeneratorsV1Idempotent.ts. The latter copies the supertask and its
+subTaskIds before delegating to the existing atomic removal. Reuse these
+operations rather than introducing a DeDuplicateTask function. Task supplies
+the current IDs inside its unselect wrapper, consistent with the other actions.
+
 ## Task and tag filters
 
 One shared bar is configured by FILTER_CONFIG_BY_VIEW in useTaskFilter.ts. Settings
@@ -323,7 +345,7 @@ affect committed legacy Timing.ts after its pending type annotations are stashed
 Keep the existing filter entry scope; adding all legacy source files to this
 check also includes unfinished prototypes and mixed JavaScript/TypeScript.
 
-Run the strict filter type check:
+Run the strict filter and V1 operation type checks:
 
     bun run typecheck:strict
 
@@ -332,10 +354,15 @@ Run the complete lint, root type check, strict type check and Jest check:
     CI=true bun run check --runInBand
 
 Jest's default parallel-worker run stalled under Bun in this environment;
-the command above completed successfully. Bun forwards `--runInBand` to the
-final test command in the check script. Use serial Jest execution for agent
-verification here. This command does not include the production build; run
-`bun run build` separately when required.
+use serial Jest execution for agent verification here. Bun forwards
+`--runInBand` to the final test command in the check script. This command does
+not include the production build; run `bun run build` separately when required.
+
+The instance-removal work passed build, lint, type checks and its behavior tests.
+The full Jest run still failed generateTask_should_work in
+src/__tests__/testElementaryTaskManipulation.js: its expected task omits the
+generator's unfolded=false field. This unrelated failure was left unchanged;
+recheck it before reporting a successful complete check.
 
 Run the focused engine, bar and view suites:
 
