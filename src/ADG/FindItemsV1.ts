@@ -1,4 +1,5 @@
 import { V1_Task, V1_Topic } from "../Structure/V1_types";
+import type { TaskID } from "../Structure/IDs.ts";
 
 const findTopicByTopicIdV1R = (
   topics: V1_Topic[],
@@ -124,6 +125,63 @@ export const isTaskInSubTaskTrees: (
    return false;
 };
 
+
+// Keep the empty result stable between repeated task occurrences.
+const EMPTY_PARENT_PATHS: string[] = [];
+
+// Supply the complete task list so filtered and folded supertasks stay in paths.
+const createParentTaskPathLookupV1 = (
+  tasks: readonly V1_Task[]
+): ((taskId: TaskID, fullPaths: boolean) => string[]) => {
+  const parentsById = new Map<TaskID, { id: TaskID; name: string }[]>();
+  tasks.forEach((task) => {
+    const parent = { id: task.id as TaskID, name: task.name };
+    new Set(task.subTaskIds || []).forEach((id) => {
+      const childId = id as TaskID;
+      const parents = parentsById.get(childId) || [];
+      parentsById.set(childId, [...parents, parent]);
+    });
+  });
+
+  const shortPathsById = new Map<TaskID, string[]>();
+  parentsById.forEach((parents, id) => {
+    shortPathsById.set(id, parents.map((parent) => parent.name));
+  });
+
+  // Calculate full paths only when requested, reusing shared ancestors and
+  // repeated task rows for as long as the caller retains this lookup.
+  // Assumes a DAG; cycles make cached paths depend on lookup order.
+  const cachedPaths = new Map<TaskID, string[]>();
+  // Example: grandparent A -> parent B -> { id: 44, name: "I'm a leaf!" }.
+  // getPaths(44) returns ["grandparent A/parent B"], excluding the leaf task's name.
+  // A task without supertasks returns [].
+  const getPaths = (
+    taskId: TaskID,
+    ancestors: readonly TaskID[] = []
+  ): string[] => {
+    const cached = cachedPaths.get(taskId);
+    if (cached !== undefined) return cached;
+    const currentPath = [...ancestors, taskId];
+    const paths = (parentsById.get(taskId) || []).flatMap((parent) => {
+      // Stops cyclic traversal; does not validate relationships.
+      if (currentPath.includes(parent.id)) return [];
+      const prefixes = getPaths(parent.id, currentPath);
+      return prefixes.length>0
+        ? prefixes.map((prefix) => `${prefix}/${parent.name}`)
+        : [parent.name];
+    });
+    const uniquePaths = [...new Set(paths)];
+    cachedPaths.set(taskId, uniquePaths);
+    return uniquePaths;
+  };
+
+  return (taskId: TaskID, fullPaths: boolean): string[] =>
+    fullPaths
+      ? getPaths(taskId)
+      : shortPathsById.get(taskId) ?? EMPTY_PARENT_PATHS;
+};
+
+
 export { findTopicByTopicIdV1 };
 export { findTopicByTopicIdV1R };
 export { findSupertopicByTopicIdV1 };
@@ -131,3 +189,4 @@ export { findSubtopicsByTopicIdV1 };
 export { findTasksByTopicIdV1 };
 export { findTaskByTaskIdV1 };
 export { findTopicsByTaskIdV1 };
+export { createParentTaskPathLookupV1 }; 
