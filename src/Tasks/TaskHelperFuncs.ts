@@ -1,3 +1,5 @@
+import type { SelectedCategoryTask } from "../Structure/TaskInterfaces";
+
 const translateLastCompletedDatetime = (lastCompletionDatetime) => {
   const now = new Date();
   const lastFinished = new Date(lastCompletionDatetime);
@@ -79,5 +81,78 @@ const translateTimeDifference = (dateTimeToCompare) => {
 
   return timeDeltaString;
 };
+
+
+
+export const getSourceInfoFromDraggedTasks = (dataTransfer: DataTransfer, 
+  selectedTasks: SelectedCategoryTask[]|undefined,
+  isDuplicateDrag:boolean = false) => {
+    const parseNumberData = (data: number|string|undefined|null): number => {
+      if (
+        data === null ||
+        data === undefined ||
+        (typeof data === "string" && data.trim() === "") // missing data gives "", " " would also go wrong
+      ) {
+        return undefined;
+      }
+      const number = Number(data);
+      // Guard against Number("null") = NaN and other nonsense
+      return Number.isSafeInteger(number)? number:undefined;
+    };
+
+    // dragged task
+    const taskId = parseNumberData(dataTransfer.getData("TaskId"));
+    const sourceTopicId = !isDuplicateDrag?parseNumberData(dataTransfer.getData("TopicId")):undefined;
+    const sourceSuperTaskId = !isDuplicateDrag?parseNumberData(dataTransfer.getData("SuperTaskId")):undefined;
+
+    if (isDuplicateDrag)
+    {
+      console.log(
+          `Duplicate-dropping task with id ${taskId}`
+      )
+    } else {
+      console.log(
+          `Dropping task with id ${taskId} from source topic ${sourceTopicId}/ source supertask ${sourceSuperTaskId}`
+      )
+    }
+
+    console.info(selectedTasks);
+    const taskIds: number[] = [];
+    const sourceTopicIds: (number|undefined)[] = [];
+    const sourceSuperTaskIds: (number|undefined)[] = [];
+    if (selectedTasks && selectedTasks.length > 0) {
+      selectedTasks.forEach((st) => {
+        console.log(
+          `Dropping task with id ${st.taskId} from topic with id ${st.topicId}/supertask with id ${st.superTaskId}`
+        )
+        taskIds.push(st.taskId);
+        sourceTopicIds.push(parseNumberData(st.topicId));
+        sourceSuperTaskIds.push(parseNumberData(st.superTaskId));
+      });
+    }
+    if (taskId !== undefined)
+    {
+      // check if the task is already in the right location
+      const alreadyInSelection =
+        selectedTasks?.some(
+          (st) =>
+            st.taskId === taskId && (
+              isDuplicateDrag || (
+            parseNumberData(st.topicId) === sourceTopicId &&
+            parseNumberData(st.superTaskId) === sourceSuperTaskId)
+            )
+        );
+      if (!alreadyInSelection) {
+        // prepend the task to the input arguments
+        taskIds.unshift(taskId);
+        sourceTopicIds.unshift(sourceTopicId);
+        sourceSuperTaskIds.unshift(sourceSuperTaskId);
+      }
+    } else
+    {
+      console.warn("Dragged task didn't have a valid id! It is ignored.")
+    }
+    return {taskIds, sourceTopicIds, sourceSuperTaskIds}
+  }
 
 export { translateLastCompletedDatetime, translateTimeDifference };

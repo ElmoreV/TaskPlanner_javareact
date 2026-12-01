@@ -158,7 +158,11 @@ const moveTasksV1Pure = (
   // Validation checks + defaults
   if (!Array.isArray(taskIds)) {
     taskIds = [taskIds];
+  } else if (taskIds.length === 0)
+  {
+     return tasks;
   }
+  
   // normalize all nulls to undefined
   if (targetTopicId === null) targetTopicId = undefined;
   if (targetViewIndex === null) targetViewIndex = undefined;
@@ -266,6 +270,9 @@ const duplicateTaskV1Pure = (
   // Convert single items to a list
   if (!Array.isArray(taskIds)) {
     taskIds = [taskIds];
+  } else if (taskIds.length === 0)
+  {
+     return tasks;
   }
   if (targetViewIndex === undefined || targetViewIndex === null) {
     targetViewIndex = 1;

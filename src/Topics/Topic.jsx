@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import TopicContent from "../Topics/TopicContent";
+import { getSourceInfoFromDraggedTasks } from "../Tasks/TaskHelperFuncs";
 
 function getDropZone(e) {
   const rect = e.currentTarget.getBoundingClientRect();
@@ -57,8 +58,6 @@ const Topic = (props) => {
     setIsDragging(true);
     e.dataTransfer.setData("Type", "Topic");
     e.dataTransfer.setData("id", id);
-    // e.dataTransfer.setData('Text', taskKey)
-    // e.dataTransfer.setData('TopicName', currentTopic) //also name
   };
   const handleDragEnd = () => {
     setIsDragging(false);
@@ -69,7 +68,6 @@ const Topic = (props) => {
     // update all tasks to be a member of the new topic name
     // update the topic name
     console.info(e.target.value);
-    // updateTaskTopics(e.target.value);
     setTopicName(e.target.value);
   };
 
@@ -82,80 +80,17 @@ const Topic = (props) => {
   // }
 
   const handleTaskDrop = (e) => {
-    const parseNumberData = (data) => {
-      if (
-        data === "" ||
-        data === "null" ||
-        data === "undefined" ||
-        data === null ||
-        data === undefined
-      ) {
-        return undefined;
-      }
-      return Number(data);
-    };
-    const task_id = Number(e.dataTransfer.getData("TaskId"));
-    const oldTopicName = e.dataTransfer.getData("TopicName");
-    const oldTopicId = parseNumberData(e.dataTransfer.getData("TopicId"));
-    const oldSuperTaskId = parseNumberData(e.dataTransfer.getData("SuperTaskId"));
-
-    console.debug(task_id);
-
-    console.debug(oldTopicName); // name???
-    console.debug(name);
-    console.info(
-      `Dropped task with id ${task_id} with old topic id ${oldTopicId} on topic with id ${id}`
-    );
-
-    const taskIds = [];
-    const oldTopicIds = [];
-    const oldSuperTaskIds = [];
-
-    console.log(selectedTasks);
-    if (selectedTasks && selectedTasks.length > 0) {
-      selectedTasks.forEach((st) => {
-        console.info(
-          `Changing topic of task with id ${st.taskId} from topic with id ${st.topicId} to topic with id ${id}`
-        );
-        taskIds.push(st.taskId);
-        oldTopicIds.push(parseNumberData(st.topicId));
-        oldSuperTaskIds.push(parseNumberData(st.superTaskId));
-      });
-    }
-    const alreadyInSelection = selectedTasks && selectedTasks.some(
-      (st) =>
-        st.taskId === task_id &&
-        parseNumberData(st.topicId) === oldTopicId &&
-        parseNumberData(st.superTaskId) === oldSuperTaskId
-    );
-    if (!alreadyInSelection) {
-      taskIds.unshift(task_id);
-      oldTopicIds.unshift(oldTopicId);
-      oldSuperTaskIds.unshift(oldSuperTaskId);
-    }
+    const {taskIds, 
+      sourceTopicIds, 
+      sourceSuperTaskIds} = getSourceInfoFromDraggedTasks(e.dataTransfer,selectedTasks)
     if (moveTasks) {
       // Always move the tasks to the top (index = 1)
-      moveTasks(taskIds, oldTopicIds, oldSuperTaskIds, id, 1, null);
+      moveTasks(taskIds, sourceTopicIds, sourceSuperTaskIds, id, 1, null);
     }
   };
 
   const handleTaskDuplicateDrop = (e) => {
-    //TODO:
-    const task_id = Number(e.dataTransfer.getData("TaskId"));
-    console.info(
-      `Duplicate dropped task with id ${task_id} on this topic with id ${id}`
-    );
-    const taskIds = [];
-    taskIds.push(task_id);
-    if (selectedTasks && selectedTasks.length > 0) {
-      selectedTasks.forEach((st) => {
-        console.info(
-          `Duplicating task with id ${st.taskId} to topic with id ${id}`
-        );
-        taskIds.push(st.taskId);
-      });
-    }
-
+    const {taskIds} = getSourceInfoFromDraggedTasks(e.dataTransfer,selectedTasks,true)
     duplicateTask(taskIds, id);
   };
 

@@ -2,9 +2,10 @@ import { useState, useRef, useEffect, memo, useMemo } from "react";
 import TaskContent from "./TaskContent.tsx";
 import { FinishedState } from "../Structure/TaskInterfaces.tsx";
 import {
+  getSourceInfoFromDraggedTasks,
   translateLastCompletedDatetime,
   translateTimeDifference,
-} from "./TaskHelperFuncs.js";
+} from "./TaskHelperFuncs.ts";
 import { convertDueDateNameToSeconds, getFutureDate } from "../Timing.ts";
 
 // Outside of component to prevent rerender
@@ -157,63 +158,19 @@ const Task = (props) => {
     if (!moveTasks) {
       return;
     }
-    const parseNumberData = (data: string): number | undefined => {
-      if (
-        data === "" ||
-        data === "null" ||
-        data === "undefined" ||
-        data === null ||
-        data === undefined
-      ) {
-        return undefined;
-      }
-      return Number(data);
-    };
 
-    // dragged task
-    const task_id = Number(e.dataTransfer.getData("TaskId"));
-    const oldTopicId = parseNumberData(e.dataTransfer.getData("TopicId"));
-    const oldSuperTaskId = parseNumberData(e.dataTransfer.getData("SuperTaskId"));
-    console.info(
-      `Dropped task with id ${task_id} with old topic id ${oldTopicId}/ old supertask id ${oldSuperTaskId} on task (id:${id}) within topic with id ${currentTopicId}/ supertask with id ${currentSuperTaskId}`
-    );
-    console.info(selectedTasks);
-    const taskIds = [];
-    const oldTopicIds = [];
-    const oldSuperTaskIds = [];
-    if (selectedTasks && selectedTasks.length > 0) {
-      selectedTasks.forEach((st) => {
-        console.info(
-          `Changing location of task with id ${st.taskId} from topic with id ${st.topicId}/supertask with id ${st.superTaskId}`
-        );
-        taskIds.push(st.taskId);
-        oldTopicIds.push(parseNumberData(st.topicId));
-        oldSuperTaskIds.push(parseNumberData(st.superTaskId));
-      });
-    }
-    // check if the task is already in the right location
-    const alreadyInSelection =
-      selectedTasks &&
-      selectedTasks.some(
-        (st) =>
-          st.taskId === task_id &&
-          parseNumberData(st.topicId) === oldTopicId &&
-          parseNumberData(st.superTaskId) === oldSuperTaskId
-      );
-    if (!alreadyInSelection) {
-      // prepend the task to the input arguments
-      taskIds.unshift(task_id);
-      oldTopicIds.unshift(oldTopicId);
-      oldSuperTaskIds.unshift(oldSuperTaskId);
-    }
+    const { taskIds, 
+      sourceTopicIds, 
+      sourceSuperTaskIds 
+    } = getSourceInfoFromDraggedTasks(e.dataTransfer, selectedTasks)
 
-    console.log(taskIds, oldTopicIds, oldSuperTaskIds);
+    console.log(taskIds, sourceTopicIds, sourceSuperTaskIds);
 
     if (dropZone == "before") {
       moveTasks(
         taskIds,
-        oldTopicIds,
-        oldSuperTaskIds,
+        sourceTopicIds,
+        sourceSuperTaskIds,
         currentTopicId,
         currentTopicViewIndex,
         currentSuperTaskId,
@@ -223,8 +180,8 @@ const Task = (props) => {
     } else if (dropZone == "inside") {
       moveTasks(
         taskIds,
-        oldTopicIds,
-        oldSuperTaskIds,
+        sourceTopicIds,
+        sourceSuperTaskIds,
         undefined,
         undefined,
         id,
@@ -234,8 +191,8 @@ const Task = (props) => {
     } else if (dropZone == "after") {
       moveTasks(
         taskIds,
-        oldTopicIds,
-        oldSuperTaskIds,
+        sourceTopicIds,
+        sourceSuperTaskIds,
         currentTopicId,
         currentTopicViewIndex !== undefined
           ? currentTopicViewIndex + 1
@@ -255,42 +212,7 @@ const Task = (props) => {
     if (!duplicateTask) {
       return;
     }
-    const parseNumberData = (data: string): number | undefined => {
-      if (
-        data === "" ||
-        data === "null" ||
-        data === "undefined" ||
-        data === null ||
-        data === undefined
-      ) {
-        return undefined;
-      }
-      return Number(data);
-    };
-    const taskId = Number(e.dataTransfer.getData("TaskId"));
-    console.info(
-      `Duplicate dropped task with id ${taskId} on this topic with id ${currentTopicId}/the supertask with id ${currentSuperTaskId}`
-    );
-    const taskIds = [];
-    if (selectedTasks && selectedTasks.length > 0) {
-      selectedTasks.forEach((st) => {
-        console.info(
-          `Duplicating task with id ${st.taskId} to topic with id ${currentTopicId}`
-        );
-        taskIds.push(st.taskId);
-      });
-    }
-    // check if the dragged task is already in the right location
-    const alreadyInSelection =
-      selectedTasks &&
-      selectedTasks.some(
-        (st) =>
-          st.taskId === taskId
-      );
-    if (!alreadyInSelection) {
-      // prepend the task to the input arguments
-      taskIds.unshift(taskId);
-    }
+    const {taskIds} = getSourceInfoFromDraggedTasks(e.dataTransfer,selectedTasks,true)
     if (dropZone === "before")
     {
       // so we give the currentTopicId, the currentTopicViewIndex and the currentSuperTaskId, and the id.

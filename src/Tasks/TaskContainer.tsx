@@ -24,26 +24,23 @@ import {
 } from "./TaskModifyFuncGensV1Pure.ts";
 import { V1_Task } from "../Structure/V1_types.ts";
 import { TASK_CONFIG_BY_VIEW } from "./taskSettings";
-
-class SelectedCategoryTask {
-  constructor(taskId, topicId, topicViewIndex, superTaskId) {
-    this.taskId = taskId;
-    this.topicId = topicId;
-    this.topicViewIndex = topicViewIndex;
-    this.superTaskId = superTaskId;
-  }
-}
+import type { SelectedCategoryTask } from "../Structure/TaskInterfaces.tsx";
 
 const addTaskToSelection = (
-  selectedTasks,
-  taskId,
-  topicId,
-  topicViewIndex,
-  superTaskId
-) => {
+selectedTasks: SelectedCategoryTask[],
+  taskId:number,
+  topicId?:number,
+  topicViewIndex?:number,
+  superTaskId?:number
+):SelectedCategoryTask[] => {
   const newSelectedTasks = [...selectedTasks];
   newSelectedTasks.push(
-    new SelectedCategoryTask(taskId, topicId, topicViewIndex, superTaskId)
+    {
+      taskId,
+      topicId,
+      topicViewIndex,
+      superTaskId,
+    }
   );
   return newSelectedTasks;
 };

@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { getTopicPathByTopicId } from "../Topics/TopicHelper.js";
 import TaskContent from "../Tasks/TaskContent.js";
 import { FinishedState } from "../Tasks/TaskInterfaces.tsx";
-import { translateLastCompletedDatetime } from "../Tasks/TaskHelperFuncs.js";
+import { translateLastCompletedDatetime } from "../Tasks/TaskHelperFuncs.ts";
 
 const ScheduledTaskView = (props) => {
   // 1. Show a list of tasks that are scheduled

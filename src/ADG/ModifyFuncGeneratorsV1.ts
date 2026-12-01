@@ -49,6 +49,9 @@ const getMoveTasks = (
 
     if (!Array.isArray(taskIds)) {
       taskIds = [taskIds];
+    } else if (taskIds.length === 0)
+    {
+      return tasks; // nothing to move!
     }
     if (!Array.isArray(sourceTopicIds)) {
       sourceTopicIds = [sourceTopicIds];
@@ -198,6 +201,9 @@ const getDuplicateTask = (
     // Convert single items to a list
     if (!Array.isArray(taskIds)) {
       taskIds = [taskIds];
+    }  else if (taskIds.length === 0)
+    {
+      return tasks; // nothing to duplicate!
     }
     if (targetViewIndex === undefined) {
       targetViewIndex = 1;
