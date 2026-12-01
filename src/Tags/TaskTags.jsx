@@ -124,7 +124,11 @@ const TaskTags = ({ tags, selectableTags, onTopicChange }) => {
       {tags.map((tag) => (
         <span
           key={tag.id}
-          className={tag.inherited ? `${styles.chip} ${styles.inheritedChip}` : styles.chip}
+          className={
+            tag.inherited
+              ? `${styles.chip} ${styles.inheritedChip}`
+              : styles.chip
+          }
           title={tag.path}
           tabIndex={0}
         >
@@ -145,11 +149,7 @@ const TaskTags = ({ tags, selectableTags, onTopicChange }) => {
             +Tag
           </button>
           {open && (
-            <div
-              id={popupId}
-              className={styles.picker}
-              onKeyDown={handleKeys}
-            >
+            <div id={popupId} className={styles.picker} onKeyDown={handleKeys}>
               <input
                 ref={searchRef}
                 type="search"

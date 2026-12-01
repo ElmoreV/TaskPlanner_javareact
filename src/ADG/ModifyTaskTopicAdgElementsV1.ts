@@ -5,7 +5,7 @@ import { V1_Task } from "../Structure/V1_types.ts";
 import { FinishedState } from "../Structure/TaskInterfaces.tsx";
 import { getFreeTaskIdV1 } from "../Topics/TopicHelperV1.ts";
 
-const generateEmptyTaskV1 = (tasks: V1_Task[]):V1_Task => {
+const generateEmptyTaskV1 = (tasks: V1_Task[]): V1_Task => {
   const newId = getFreeTaskIdV1(tasks);
   console.debug(`Generate empty task ${newId}`);
   const newTask = {
@@ -23,7 +23,7 @@ const generateEmptyTaskV1 = (tasks: V1_Task[]):V1_Task => {
     unfolded: false,
     dueTime: undefined,
     transitiveDueTime: undefined,
-    lastFinished: undefined
+    lastFinished: undefined,
   };
   return newTask;
 };
@@ -47,7 +47,6 @@ const insertTaskInstanceIntoTopicV1 = (
   topicId: number,
   topicViewIndex?: number
 ) => {
-
   console.info(
     `Insert task instance with task.id: ${taskId} into topic with id: ${topicId} at view index ${topicViewIndex}`
   );
@@ -58,7 +57,7 @@ const insertTaskInstanceIntoTopicV1 = (
   const newTasks = [...tasks];
   // Find all tasks that are in the topic
   const tasksInTopic = newTasks.filter((task) => task.topics.includes(topicId));
-  const thisTask = newTasks.find((task) => task.id === taskId)!; 
+  const thisTask = newTasks.find((task) => task.id === taskId)!;
   //Shift up all tasks at or above the topicOrderIndex
   tasksInTopic.forEach((taskInTopic) => {
     const topicIdx = taskInTopic.topics.findIndex(

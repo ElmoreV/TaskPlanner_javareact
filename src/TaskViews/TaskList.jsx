@@ -30,7 +30,7 @@ const TaskList = (props) => {
     setFilterSettings
   );
   const { topics, tasks } = appData;
-  // pre-creating a map by id saves a massive amount 
+  // pre-creating a map by id saves a massive amount
   // of time during recursiveShow
   const tasksById = useMemo(
     () => new Map(tasks.map((task) => [task.id, task])),
@@ -61,9 +61,7 @@ const TaskList = (props) => {
     const clearSelectionOnClickOutside = (event) => {
       console.log(selectedTasks);
       // only force rerender when we actually reset the selection
-      setSelectedTasks(previous =>
-        previous.length === 0 ? previous : []
-      );
+      setSelectedTasks((previous) => (previous.length === 0 ? previous : []));
       // else
       //     console.log("Empty selection")
     };
@@ -269,13 +267,13 @@ const TaskList = (props) => {
           {" "}
           Add main topic
         </button>
-                <button className="fold_all" onClick={handleFoldAll}>
+        <button className="fold_all" onClick={handleFoldAll}>
           Fold all
         </button>
         <button className="unfold_all" onClick={handleUnfoldAll}>
           Unfold all
         </button>
-        </FilterBar>
+      </FilterBar>
       <ul key="root_topics">
         {showTasksWithoutTopics(allSubTaskIds)}
         {showTopics()}

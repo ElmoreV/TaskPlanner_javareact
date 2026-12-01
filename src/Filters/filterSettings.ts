@@ -1,6 +1,13 @@
 //filterSettings.ts
 import { View } from "../Structure/View";
-import { FilterFeature, FilterSettings, FilterSettingsOverrides, FilterViewConfig, TagVisibilityMode, TaskFilterStatus } from "./FilterTypes";
+import {
+  FilterFeature,
+  FilterSettings,
+  FilterSettingsOverrides,
+  FilterViewConfig,
+  TagVisibilityMode,
+  TaskFilterStatus,
+} from "./FilterTypes";
 
 const ALL_STATUSES: readonly TaskFilterStatus[] = [
   "unfinished",
@@ -53,7 +60,6 @@ const commonFilterFeatures: readonly FilterFeature[] = [
   "tagMatching",
 ];
 
-
 export const FILTER_CONFIG_BY_VIEW: Partial<Record<View, FilterViewConfig>> = {
   // Categorize (the legacy enum name says ALL_TASKS).
   // Note: a change here should update Filter-feature-settings.md
@@ -68,11 +74,9 @@ export const FILTER_CONFIG_BY_VIEW: Partial<Record<View, FilterViewConfig>> = {
     ],
     defaults: createFilterSettings({
       match: {
-        tasks: { statuses: ["unfinished"],
-          tagSource: "taskAndSupertasks"
-         },
+        tasks: { statuses: ["unfinished"], tagSource: "taskAndSupertasks" },
       },
-      context: {tasks: "both"},
+      context: { tasks: "both" },
       presentation: { tags: "automatic" },
     }),
   },
@@ -116,7 +120,6 @@ export const FILTER_CONFIG_BY_VIEW: Partial<Record<View, FilterViewConfig>> = {
   },
 };
 
-
 // Hidden features must also be neutralized, regardless of stored values/defaults.
 export const neutralizeUnsupportedSettings = (
   settings: FilterSettings,
@@ -157,7 +160,6 @@ export const neutralizeUnsupportedSettings = (
     effectiveSettings.presentation.tags = settings.presentation.tags;
   return effectiveSettings;
 };
-
 
 // Determine tag visibility when 'Show tags' in ´automatic´ mode
 export const getEffectiveTagVisibility = (

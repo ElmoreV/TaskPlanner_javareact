@@ -10,8 +10,14 @@ jest.mock("../Topics/TopicContainer.tsx", () => ({
 }));
 
 const makeTask = (id, name, extra = {}) => ({
-  id, name, topics: [], topicViewIndices: [], subTaskIds: [],
-  completed: false, finishStatus: 0, unfolded: true,
+  id,
+  name,
+  topics: [],
+  topicViewIndices: [],
+  subTaskIds: [],
+  completed: false,
+  finishStatus: 0,
+  unfolded: true,
   ...extra,
 });
 const makeData = (childTopicId = 10) => ({
@@ -21,7 +27,11 @@ const makeData = (childTopicId = 10) => ({
   ],
   tasks: [
     makeTask(1, "A", { topics: [10], topicViewIndices: [0], subTaskIds: [2] }),
-    makeTask(2, "B", { topics: [childTopicId], topicViewIndices: [1], subTaskIds: [3] }),
+    makeTask(2, "B", {
+      topics: [childTopicId],
+      topicViewIndices: [1],
+      subTaskIds: [3],
+    }),
     makeTask(3, "C"),
   ],
 });
@@ -30,9 +40,10 @@ const Harness = ({ initialData, onRender, fancy = true }) => {
   onRender?.(appData);
   return <TaskList appData={appData} setAppData={setAppData} fancy={fancy} />;
 };
-const removalButtons = () => screen.queryAllByRole("button", {
-  name: "Remove task instance",
-});
+const removalButtons = () =>
+  screen.queryAllByRole("button", {
+    name: "Remove task instance",
+  });
 
 test.each([10, 20])(
   "a topic and a supertask both give B an X, while repeated C has none (topic=%s)",
@@ -42,14 +53,18 @@ test.each([10, 20])(
     expect(screen.getAllByText("C", { exact: true })).toHaveLength(2);
     expect(removalButtons()).toHaveLength(2);
     for (const task of screen.getAllByText("B", { exact: true })) {
-      expect(within(task.closest("li")).getByRole("button", {
-        name: "Remove task instance",
-      })).toBeVisible();
+      expect(
+        within(task.closest("li")).getByRole("button", {
+          name: "Remove task instance",
+        })
+      ).toBeVisible();
     }
     for (const child of screen.getAllByText("C", { exact: true })) {
-      expect(within(child.closest("li")).queryByRole("button", {
-        name: "Remove task instance",
-      })).toBeNull();
+      expect(
+        within(child.closest("li")).queryByRole("button", {
+          name: "Remove task instance",
+        })
+      ).toBeNull();
     }
   }
 );
@@ -68,7 +83,9 @@ test.each(["tag", "supertask"])(
     expect(removalButtons()).toHaveLength(0);
     const updated = onRender.mock.calls[onRender.mock.calls.length - 1][0];
     expect(updated.tasks).toHaveLength(3);
-    expect(updated.tasks[0].subTaskIds).toEqual(connection === "tag" ? [2] : []);
+    expect(updated.tasks[0].subTaskIds).toEqual(
+      connection === "tag" ? [2] : []
+    );
     expect(updated.tasks[1].topics).toEqual(connection === "tag" ? [] : [20]);
     expect(updated.tasks[1].subTaskIds).toEqual([3]);
     expect(updated.tasks[2]).toEqual(data.tasks[2]);
@@ -102,18 +119,27 @@ test("two supertasks qualify B without topics, but their ancestor routes do not 
 test("folded and filtered supertasks still count as direct connections", () => {
   const data = makeData(20);
   const props = { appData: data, setAppData: jest.fn(), fancy: true };
-  const { rerender } = render(<TaskList
-    {...props}
-    filterSettings={createFilterSettings({ match: { tasks: { text: "B" } } })}
-  />);
+  const { rerender } = render(
+    <TaskList
+      {...props}
+      filterSettings={createFilterSettings({ match: { tasks: { text: "B" } } })}
+    />
+  );
   expect(screen.getAllByText("B", { exact: true })).toHaveLength(1);
   expect(screen.queryByText("A", { exact: true })).toBeNull();
   expect(removalButtons()).toHaveLength(1);
 
-  rerender(<TaskList {...props} appData={{
-    ...data,
-    tasks: data.tasks.map((task) => task.id === 1 ? { ...task, unfolded: false } : task),
-  }} />);
+  rerender(
+    <TaskList
+      {...props}
+      appData={{
+        ...data,
+        tasks: data.tasks.map((task) =>
+          task.id === 1 ? { ...task, unfolded: false } : task
+        ),
+      }}
+    />
+  );
   expect(screen.getAllByText("B", { exact: true })).toHaveLength(1);
   expect(removalButtons()).toHaveLength(1);
 });

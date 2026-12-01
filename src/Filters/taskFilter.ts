@@ -1,8 +1,18 @@
 //taskFilter.ts
 import { convertDueDateNameToSeconds, isTaskDueIn } from "../Timing";
 import { getTagPaths } from "../Tags/TagHelpers";
-import { collectReachableIds, createGraphLinks, getDisplayTaskIds, getTaskFilterStatuses, getTransitiveDueTimes, GraphLinks } from "./filterGraph";
-import { createFilterSettings, getEffectiveTagVisibility } from "./filterSettings";
+import {
+  collectReachableIds,
+  createGraphLinks,
+  getDisplayTaskIds,
+  getTaskFilterStatuses,
+  getTransitiveDueTimes,
+  GraphLinks,
+} from "./filterGraph";
+import {
+  createFilterSettings,
+  getEffectiveTagVisibility,
+} from "./filterSettings";
 import type { TaskID, TagID } from "../Structure/IDs";
 import type {
   FilterData,
@@ -14,7 +24,6 @@ import type {
   TaskMatchCriteria,
   TagMatchCriteria,
 } from "./FilterTypes";
-
 
 const TASK_FLAG_FILTERS = ["repeated", "planned", "scheduled"] as const;
 
@@ -33,7 +42,6 @@ const matchesWords = (name: string, query: string): boolean =>
   words(query).every((term) =>
     words(name).some((word) => word.startsWith(term))
   );
-
 
 // No mutation of source data, assignments, persisted statuses or folding state.
 export const filterTasks = (
@@ -66,11 +74,7 @@ export const filterTasks = (
   //   Set {3, 4}, // Selected tag B and its subtags
   //   Set {5, 6}, // Path-query matches
   // ];
-  const tagScopes = getTagScopes(
-    tagQuery,
-    tagLinks,
-    selectableTags
-  )
+  const tagScopes = getTagScopes(tagQuery, tagLinks, selectableTags);
   // Matched tag ids will be {1,2,3,4,5,6} deduplicated
   const matchedTagIds = new Set<TagID>(
     tagScopes.flatMap((scope) => [...scope])
@@ -86,9 +90,10 @@ export const filterTasks = (
       ? convertDueDateNameToSeconds(taskQuery.deadline.interval)
       : undefined;
   // Calculate once per filtering pass; saved transitiveDueTime values are not refreshed.
-  const effectiveDeadlineTimestamps = taskQuery.deadline.kind === "any"
-    ? undefined
-    : getTransitiveDueTimes(tasksById, taskLinks);
+  const effectiveDeadlineTimestamps =
+    taskQuery.deadline.kind === "any"
+      ? undefined
+      : getTransitiveDueTimes(tasksById, taskLinks);
   const checkIfTaskMatches = (
     task: FilterTask,
     taskQuery: TaskMatchCriteria,
@@ -105,26 +110,23 @@ export const filterTasks = (
     );
     const supertaskIds = taskLinks.parents.get(task.id)!;
     const subtaskIds = taskLinks.children.get(task.id)!;
-    const deadlineTimestamp = effectiveDeadlineTimestamps?.get(task.id) ?? Infinity;
+    const deadlineTimestamp =
+      effectiveDeadlineTimestamps?.get(task.id) ?? Infinity;
     if (!taskQuery.statuses.includes(filterStatusesByTaskId.get(task.id)!))
       return false;
     if (!matchesWords(task.name, taskQuery.text)) return false;
     if (
       !TASK_FLAG_FILTERS.every(
         (key) =>
-          taskQuery[key] === "any" ||
-          !!task[key] === (taskQuery[key] === "yes")
+          taskQuery[key] === "any" || !!task[key] === (taskQuery[key] === "yes")
       )
     )
       return false;
-    if (!taskMatchesTags(effectiveTagIds, tagScopes, tagMatchModeSetting)) return false;
-    if (taskQuery.tagged === "yes" && effectiveTagIds.size === 0)
+    if (!taskMatchesTags(effectiveTagIds, tagScopes, tagMatchModeSetting))
       return false;
+    if (taskQuery.tagged === "yes" && effectiveTagIds.size === 0) return false;
     if (taskQuery.tagged === "no" && effectiveTagIds.size > 0) return false;
-    if (
-      taskQuery.deadline.kind === "missing" &&
-      deadlineTimestamp !== Infinity
-    )
+    if (taskQuery.deadline.kind === "missing" && deadlineTimestamp !== Infinity)
       return false;
     if (
       deadlineFilterWindowSeconds &&
@@ -149,18 +151,20 @@ export const filterTasks = (
     )
       return false;
     return true;
-  }
+  };
 
   const matchedTaskIds = new Set<TaskID>(
     tasks
-      .filter((task) => { return checkIfTaskMatches(
-        task, 
-        taskQuery, 
-        taskLinks, 
-        tasksById, 
-        tagScopes, 
-        tagQuery.matchMode
-      ) })
+      .filter((task) => {
+        return checkIfTaskMatches(
+          task,
+          taskQuery,
+          taskLinks,
+          tasksById,
+          tagScopes,
+          tagQuery.matchMode
+        );
+      })
       .map((task) => task.id)
   );
 
@@ -193,16 +197,13 @@ export const filterTasks = (
     );
   const resultTagIds = collectReachableIds(tagSeeds, tagLinks.parents);
   const displayTagIds =
-    tagVisibility === "all"
-      ? new Set<TagID>(tagsById.keys())
-      : resultTagIds;
+    tagVisibility === "all" ? new Set<TagID>(tagsById.keys()) : resultTagIds;
   return {
     selectableTags,
     isTaskVisible: (task) => displayTaskIds.has(task.id),
     isTagVisible: (tag) => displayTagIds.has(tag.id),
   };
 };
-
 
 const getTagScopes = (
   tagQuery: TagMatchCriteria,
@@ -225,20 +226,24 @@ const getTagScopes = (
   const pathQuery = tagQuery.pathQuery.trim().toLocaleLowerCase();
   const tagScopes: Set<TagID>[] = [
     ...tagQuery.selectedIds.map((id) => tagScope([id])),
-    ...(pathQuery ? [tagScope(selectableTags.filter(
-      (tag) =>
-        tag.path.toLocaleLowerCase().includes(pathQuery))
-      .map((tag) => tag.id)),] : []),];
+    ...(pathQuery
+      ? [
+          tagScope(
+            selectableTags
+              .filter((tag) => tag.path.toLocaleLowerCase().includes(pathQuery))
+              .map((tag) => tag.id)
+          ),
+        ]
+      : []),
+  ];
   return tagScopes;
-}
+};
 
-
-
-const getEffectiveTagIds = (task: FilterTask,
+const getEffectiveTagIds = (
+  task: FilterTask,
   tagSourceSetting: TaskMatchCriteria["tagSource"],
   taskLinks: GraphLinks<TaskID>,
   tasksById: Map<TaskID, FilterTask>
-
 ): Set<TagID> => {
   // Calculates which tags are relevant for each task
   // Example with tagSource=´and supertasks':
@@ -253,7 +258,8 @@ const getEffectiveTagIds = (task: FilterTask,
   );
 };
 
-const taskMatchesTags = (effectiveTagIds: ReadonlySet<TagID>,
+const taskMatchesTags = (
+  effectiveTagIds: ReadonlySet<TagID>,
   tagScopes: Set<TagID>[],
   tagMatchModeSetting: TagMatchCriteria["matchMode"]
 ): boolean => {

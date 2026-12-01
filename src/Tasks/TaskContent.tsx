@@ -79,9 +79,9 @@ const TaskContent = (props) => {
     .join(" ");
 
   const textBarClassNames =
-  tags === undefined
-    ? styles.textBar
-    : `${styles.textBar} ${contextStyles.text}`;
+    tags === undefined
+      ? styles.textBar
+      : `${styles.textBar} ${contextStyles.text}`;
   return (
     // <div className={styles.task}>
     <div className={styles.taskContent}>
@@ -273,7 +273,7 @@ const TaskContent = (props) => {
                 alt="Delete task"
                 width={18.5}
                 height={18.5}
-                style={{ display: "block"}}
+                style={{ display: "block" }}
               />
             </button>
           )}
@@ -328,7 +328,7 @@ const FinishTaskSplitButton = (props) => {
     <div className={splitButtonStyles.splitButtonContainer}>
       <div className={splitButtonStyles.splitButton}>
         {/* defaultAction can be undefined when the function is undefined */}
-        {defaultAction && ( 
+        {defaultAction && (
           <button
             onClick={captureClick(defaultAction)}
             className={splitButtonStyles.splitButtonDefault}

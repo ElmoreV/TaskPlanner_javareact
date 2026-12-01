@@ -4,11 +4,7 @@ import { getTopicRecordsV1 } from "../Topics/TopicHelperV1";
 import type { V1_Task, V1_Topic } from "../Structure/V1_types";
 import type { Task, TaskMap, TagMap, TagTasksMap } from "../Structure/V2_types";
 import type { TaskID, TagID } from "../Structure/IDs";
-import type {
-  FilterData,
-  FilterTag,
-  FilterTask,
-} from "./FilterTypes";
+import type { FilterData, FilterTag, FilterTask } from "./FilterTypes";
 
 export interface V1FilterSource {
   tasks?: readonly V1_Task[];

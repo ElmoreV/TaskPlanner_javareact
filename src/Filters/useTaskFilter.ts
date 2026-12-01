@@ -9,8 +9,10 @@ import type {
   TaskFilterController,
 } from "./FilterTypes";
 import { View } from "../Structure/View";
-import { FILTER_CONFIG_BY_VIEW, neutralizeUnsupportedSettings } from "./filterSettings";
-
+import {
+  FILTER_CONFIG_BY_VIEW,
+  neutralizeUnsupportedSettings,
+} from "./filterSettings";
 
 export const useTaskFilter = (
   appData: FilterSource,

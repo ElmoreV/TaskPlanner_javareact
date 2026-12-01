@@ -1,6 +1,5 @@
 // TODO: review entire file, this is all a ticking time bomb
 
-
 import { FinishedState } from "../Structure/TaskInterfaces.tsx";
 
 export const NODE_WIDTH = 184;

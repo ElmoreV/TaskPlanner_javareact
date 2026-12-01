@@ -16,7 +16,7 @@ const findTopicByTopicIdV1R = (
     if (topic_res) {
       // console.debug('Bubble up');
       return topic_res;
-    } 
+    }
   }
   return null;
 };
@@ -42,7 +42,7 @@ const findSupertopicByTopicIdV1_r = (
       .filter((s) => s);
     console.debug(topic_res);
     if (topic_res.length > 0) {
-      console.debug("Bubble up"); 
+      console.debug("Bubble up");
       return topic_res[0];
     }
   }
@@ -93,38 +93,36 @@ const findTopicsByTaskIdV1 = (
 export const isTaskInSubTaskTrees: (
   tasks: V1_Task[],
   superTaskId: number,
-  taskIds: number[],
+  taskIds: number[]
 ) => boolean = (tasks, superTaskId, taskIds) => {
-   // Question of: will putting any of taskIds inside targetSuperTaskId create a cycle?
-   // is the same as: does any of the descendants from taskIds contain the targetSuperTaskId?
-   const tasksById = new Map(tasks.map(task => [task.id, task]));
-   // Queue of ids to check that will be inside the supertask
-   const pendingIds = [...new Set(taskIds)];
-   // Ids that have been queued already onces
-   const visitedIds = new Set(pendingIds);
- 
-   while (pendingIds.length > 0) {
-     // take an id from the queue
-     const taskId = pendingIds.pop()!;
- 
-     // if the id that should be inside IS the superTask
-     // there is a cycle!
-     if (taskId === superTaskId) return true;
- 
-     
-     for (const subTaskId of tasksById.get(taskId)?.subTaskIds ?? []) {
-       // loop through the subtaskIds
-       // don't queue it again
-       if (visitedIds.has(subTaskId)) continue;
-       // add the subtasks to list of already queued taskIds
-       visitedIds.add(subTaskId);
-       // and add it to the queued ids.
-       pendingIds.push(subTaskId);
-     }
-   }
-   return false;
-};
+  // Question of: will putting any of taskIds inside targetSuperTaskId create a cycle?
+  // is the same as: does any of the descendants from taskIds contain the targetSuperTaskId?
+  const tasksById = new Map(tasks.map((task) => [task.id, task]));
+  // Queue of ids to check that will be inside the supertask
+  const pendingIds = [...new Set(taskIds)];
+  // Ids that have been queued already onces
+  const visitedIds = new Set(pendingIds);
 
+  while (pendingIds.length > 0) {
+    // take an id from the queue
+    const taskId = pendingIds.pop()!;
+
+    // if the id that should be inside IS the superTask
+    // there is a cycle!
+    if (taskId === superTaskId) return true;
+
+    for (const subTaskId of tasksById.get(taskId)?.subTaskIds ?? []) {
+      // loop through the subtaskIds
+      // don't queue it again
+      if (visitedIds.has(subTaskId)) continue;
+      // add the subtasks to list of already queued taskIds
+      visitedIds.add(subTaskId);
+      // and add it to the queued ids.
+      pendingIds.push(subTaskId);
+    }
+  }
+  return false;
+};
 
 // Keep the empty result stable between repeated task occurrences.
 const EMPTY_PARENT_PATHS: string[] = [];
@@ -145,7 +143,10 @@ const createParentTaskPathLookupV1 = (
 
   const shortPathsById = new Map<TaskID, string[]>();
   parentsById.forEach((parents, id) => {
-    shortPathsById.set(id, parents.map((parent) => parent.name));
+    shortPathsById.set(
+      id,
+      parents.map((parent) => parent.name)
+    );
   });
 
   // Calculate full paths only when requested, reusing shared ancestors and
@@ -166,7 +167,7 @@ const createParentTaskPathLookupV1 = (
       // Stops cyclic traversal; does not validate relationships.
       if (currentPath.includes(parent.id)) return [];
       const prefixes = getPaths(parent.id, currentPath);
-      return prefixes.length>0
+      return prefixes.length > 0
         ? prefixes.map((prefix) => `${prefix}/${parent.name}`)
         : [parent.name];
     });
@@ -178,9 +179,8 @@ const createParentTaskPathLookupV1 = (
   return (taskId: TaskID, fullPaths: boolean): string[] =>
     fullPaths
       ? getPaths(taskId)
-      : shortPathsById.get(taskId) ?? EMPTY_PARENT_PATHS;
+      : (shortPathsById.get(taskId) ?? EMPTY_PARENT_PATHS);
 };
-
 
 export { findTopicByTopicIdV1 };
 export { findTopicByTopicIdV1R };
@@ -189,4 +189,4 @@ export { findSubtopicsByTopicIdV1 };
 export { findTasksByTopicIdV1 };
 export { findTaskByTaskIdV1 };
 export { findTopicsByTaskIdV1 };
-export { createParentTaskPathLookupV1 }; 
+export { createParentTaskPathLookupV1 };

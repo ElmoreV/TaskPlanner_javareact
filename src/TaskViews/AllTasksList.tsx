@@ -81,31 +81,42 @@ const AllTasksList = ({
   const tagsByTaskId = useMemo(() => {
     // Use the complete graph, including hidden and folded supertasks.
     const parents = showInheritedTags
-      ? createGraphLinks(tasks.map((task) => ({
-          id: task.id as TaskID,
-          childIds: (task.subTaskIds || []) as TaskID[],
-        }))).parents
+      ? createGraphLinks(
+          tasks.map((task) => ({
+            id: task.id as TaskID,
+            childIds: (task.subTaskIds || []) as TaskID[],
+          }))
+        ).parents
       : undefined;
-    return new Map(tasks.map((task) => {
-      const taskId = task.id as TaskID;
-      const directTags = task.topics.length
-        ? buildTaskTags(task.topics, tagsById, showFullTagPaths)
-        : EMPTY_TAGS;
-      if (!parents) return [taskId, directTags];
+    return new Map(
+      tasks.map((task) => {
+        const taskId = task.id as TaskID;
+        const directTags = task.topics.length
+          ? buildTaskTags(task.topics, tagsById, showFullTagPaths)
+          : EMPTY_TAGS;
+        if (!parents) return [taskId, directTags];
 
-      const directTagIds = new Set(task.topics);
-      const supertaskIds = collectReachableIds([taskId], parents);
-      supertaskIds.delete(taskId);
-      const inheritedTagIds = [...new Set(
-        [...supertaskIds].flatMap((id) => tasksById.get(id)?.topics ?? [])
-      )].filter((id) => !directTagIds.has(id));
-      const inheritedTags = buildTaskTags(inheritedTagIds, tagsById, showFullTagPaths)
-        .map((tag) => ({ ...tag, inherited: true }));
-      return [taskId, inheritedTags.length ? [...inheritedTags, ...directTags] : directTags];
-    }));
+        const directTagIds = new Set(task.topics);
+        const supertaskIds = collectReachableIds([taskId], parents);
+        supertaskIds.delete(taskId);
+        const inheritedTagIds = [
+          ...new Set(
+            [...supertaskIds].flatMap((id) => tasksById.get(id)?.topics ?? [])
+          ),
+        ].filter((id) => !directTagIds.has(id));
+        const inheritedTags = buildTaskTags(
+          inheritedTagIds,
+          tagsById,
+          showFullTagPaths
+        ).map((tag) => ({ ...tag, inherited: true }));
+        return [
+          taskId,
+          inheritedTags.length ? [...inheritedTags, ...directTags] : directTags,
+        ];
+      })
+    );
   }, [tasks, tasksById, tagsById, showFullTagPaths, showInheritedTags]);
 
-  
   // Review: needs documentation
   const getParentTaskPaths = useMemo(
     () => createParentTaskPathLookupV1(tasks),
@@ -117,7 +128,6 @@ const AllTasksList = ({
     task: V1_Task,
     supertasks: readonly TaskID[] = []
   ): ReactElement => {
-
     const taskId = task.id as TaskID;
     const currentPath = [...supertasks, taskId];
     // Deduplicate subTaskIds (or empty)
@@ -148,9 +158,7 @@ const AllTasksList = ({
         />
         {task.unfolded && children.length > 0 && (
           <ul>
-            {children.map((id) => 
-              renderTask(tasksById.get(id)!, currentPath)
-            )}
+            {children.map((id) => renderTask(tasksById.get(id)!, currentPath))}
           </ul>
         )}
       </li>

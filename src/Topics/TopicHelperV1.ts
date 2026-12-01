@@ -3,16 +3,20 @@ import { V1_Task, V1_Topic } from "../Structure/V1_types";
 import { getTagPaths } from "../Tags/TagHelpers";
 import type { TagPathSource } from "../Tags/TagHelpers";
 
-export const getTopicRecordsV1 = (topics: readonly V1_Topic[]): TagPathSource[] => {
+export const getTopicRecordsV1 = (
+  topics: readonly V1_Topic[]
+): TagPathSource[] => {
   const records: TagPathSource[] = [];
-  const visitedIds = new Set<number> ();
+  const visitedIds = new Set<number>();
   const visit = (topic: V1_Topic): void => {
     if (visitedIds.has(topic.id)) return;
     visitedIds.add(topic.id);
     records.push({
       id: topic.id,
       name: topic.name,
-      childIds: (topic.subtopics || []).map((subtopic: V1_Topic) => subtopic.id),
+      childIds: (topic.subtopics || []).map(
+        (subtopic: V1_Topic) => subtopic.id
+      ),
     });
     (topic.subtopics || []).forEach(visit);
   };
@@ -71,7 +75,9 @@ type NestedTopicsV1 = (V1_Topic | NestedTopicsV1)[];
 
 const get_all_subtopics_V1 = (topic: V1_Topic): NestedTopicsV1 => {
   return topic.subtopics
-    .map<V1_Topic | NestedTopicsV1>((subtopic) => get_all_subtopics_V1(subtopic))
+    .map<
+      V1_Topic | NestedTopicsV1
+    >((subtopic) => get_all_subtopics_V1(subtopic))
     .concat(topic);
 };
 

@@ -5,7 +5,9 @@ import { getTopicRecordsV1 } from "../Topics/TopicHelperV1";
 // Prepare names and immediate parents for the task tag popup, using shared paths.
 export const getSelectableTags = (topics) => {
   const records = getTopicRecordsV1(topics);
-  const pathsById = new Map(getTagPaths(records).map(({ id, path }) => [id, path]));
+  const pathsById = new Map(
+    getTagPaths(records).map(({ id, path }) => [id, path])
+  );
   const parentIds = new Map();
   records.forEach((topic) => {
     topic.childIds.forEach((id) => parentIds.set(id, topic.id));
@@ -17,4 +19,3 @@ export const getSelectableTags = (topics) => {
     parentId: parentIds.get(topic.id) ?? null,
   }));
 };
-

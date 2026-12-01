@@ -174,7 +174,10 @@ test("deadline filtering follows edits and remounts without writing transitiveDu
   const data = {
     topics: [],
     tasks: [
-      makeTask(1, "Parent", { subTaskIds: [2], transitiveDueTime: storedDeadline }),
+      makeTask(1, "Parent", {
+        subTaskIds: [2],
+        transitiveDueTime: storedDeadline,
+      }),
       makeTask(2, "Child", { dueTime: new Date(Date.now() + 60 * 1000) }),
     ],
   };
@@ -185,8 +188,11 @@ test("deadline filtering follows edits and remounts without writing transitiveDu
   expect(screen.getByText("Parent")).toBeInTheDocument();
   const later = {
     ...data,
-    tasks: data.tasks.map((task) => task.id === 2
-      ? { ...task, dueTime: new Date(Date.now() + 60 * 60 * 1000) } : task),
+    tasks: data.tasks.map((task) =>
+      task.id === 2
+        ? { ...task, dueTime: new Date(Date.now() + 60 * 60 * 1000) }
+        : task
+    ),
   };
   rerender(view(later, filterSettings));
   expect(screen.queryByText("Parent")).not.toBeInTheDocument();

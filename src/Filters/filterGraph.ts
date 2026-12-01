@@ -23,7 +23,6 @@ export const createGraphLinks = <ID extends TaskID | TagID>(
   return { children, parents };
 };
 
-
 // Uses the complete normalized task graph, independently of filter settings.
 export const getTransitivelyIrrelevantTaskIds = (
   tasks: readonly FilterTask[],
@@ -122,7 +121,6 @@ export const collectReachableIds = <ID extends TaskID | TagID>(
   return reachableIds;
 };
 
-
 export const getDisplayTaskIds = (
   matchedTaskIds: ReadonlySet<TaskID>,
   taskLinks: GraphLinks<TaskID>,
@@ -143,7 +141,6 @@ export const getDisplayTaskIds = (
   return ids;
 };
 
-
 export const getTransitiveDueTimes = (
   tasksById: ReadonlyMap<TaskID, FilterTask>,
   taskLinks: GraphLinks<TaskID>
@@ -154,15 +151,16 @@ export const getTransitiveDueTimes = (
 
   // for each task:
   // - validate task.dueTime
-  // - set to Infinity if weird 
+  // - set to Infinity if weird
   // - marks tasks without subtasks for starting propagation.
   for (const [id, task] of tasksById) {
     // Parse strings/numbers as dates; null and undefined mean no deadline.
-    const timestamp = task.dueTime == null
-      ? Infinity
-      : task.dueTime instanceof Date
-        ? task.dueTime.getTime()
-        : new Date(task.dueTime).getTime();
+    const timestamp =
+      task.dueTime == null
+        ? Infinity
+        : task.dueTime instanceof Date
+          ? task.dueTime.getTime()
+          : new Date(task.dueTime).getTime();
     // Ignore invalid dates; Infinity means no valid deadline was found.
     dueTimes.set(id, Number.isFinite(timestamp) ? timestamp : Infinity);
     // Graph links omit missing task references.
@@ -181,10 +179,8 @@ export const getTransitiveDueTimes = (
     // for each supertask of the ready task
     for (const supertaskId of taskLinks.parents.get(id)!) {
       // propagate the dueTime
-      dueTimes.set(supertaskId, Math.min(
-        dueTimes.get(supertaskId)!, dueTime!
-      ));
-      // do remSubtaskCnt[superTaskId]-- 
+      dueTimes.set(supertaskId, Math.min(dueTimes.get(supertaskId)!, dueTime!));
+      // do remSubtaskCnt[superTaskId]--
       const remaining = remainingSubtaskCounts.get(supertaskId)! - 1;
       remainingSubtaskCounts.set(supertaskId, remaining);
       if (remaining === 0) readyTaskIds.push(supertaskId);
@@ -192,6 +188,8 @@ export const getTransitiveDueTimes = (
   }
 
   if (readyTaskIds.length !== tasksById.size)
-    throw new Error("Cannot calculate effective due time: task relationships contain a cycle.");
+    throw new Error(
+      "Cannot calculate effective due time: task relationships contain a cycle."
+    );
   return dueTimes;
 };

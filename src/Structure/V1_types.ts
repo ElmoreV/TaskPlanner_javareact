@@ -16,10 +16,10 @@ interface V1_Task {
   completed: boolean;
   finishStatus: FinishedState;
   thisWeek: boolean; //true=planned
-  repeated: boolean; 
+  repeated: boolean;
   scheduled: boolean; //true = scheduled
   weekOrderIndex: number; //order in the planned list
-  unfolded: boolean; 
+  unfolded: boolean;
 
   dueTime: Date | undefined;
   // Legacy field: no code recalculates and stores this value.

@@ -195,7 +195,9 @@ test("tag matching defaults to every selected tag and can switch to any or none"
     fireEvent.click(screen.getByRole("button", { name: label, exact: true }));
   }
   openGroup("Tag matching");
-  const matchMode = screen.getByRole("combobox", { name: "Show tasks that match" });
+  const matchMode = screen.getByRole("combobox", {
+    name: "Show tasks that match",
+  });
   expect(matchMode).toHaveValue("every");
   expect(screen.getByTestId("visible-tasks")).toHaveTextContent(/^3$/);
   fireEvent.change(matchMode, { target: { value: "any" } });
@@ -467,9 +469,12 @@ test("nested changes preserve neighboring settings and reset restores the full v
   fireEvent.click(
     screen.getByRole("checkbox", { name: "Also match tags on supertasks" })
   );
-  fireEvent.change(screen.getByRole("combobox", { name: "Show tasks that match" }), {
-    target: { value: "any" },
-  });
+  fireEvent.change(
+    screen.getByRole("combobox", { name: "Show tasks that match" }),
+    {
+      target: { value: "any" },
+    }
+  );
   fireEvent.click(
     screen.getByRole("checkbox", { name: "Include tasks with subtags" })
   );
@@ -497,9 +502,9 @@ test("nested changes preserve neighboring settings and reset restores the full v
   expect(
     screen.getByRole("checkbox", { name: "Also match tags on supertasks" })
   ).not.toBeChecked();
-  expect(screen.getByRole("combobox", { name: "Show tasks that match" })).toHaveValue(
-    "any"
-  );
+  expect(
+    screen.getByRole("combobox", { name: "Show tasks that match" })
+  ).toHaveValue("any");
   expect(
     screen.getByRole("combobox", { name: "Has tags", exact: true })
   ).toHaveValue("yes");
@@ -515,9 +520,9 @@ test("nested changes preserve neighboring settings and reset restores the full v
   expect(
     screen.getByRole("checkbox", { name: "Also match tags on supertasks" })
   ).toBeChecked();
-  expect(screen.getByRole("combobox", { name: "Show tasks that match" })).toHaveValue(
-    "every"
-  );
+  expect(
+    screen.getByRole("combobox", { name: "Show tasks that match" })
+  ).toHaveValue("every");
   expect(
     screen.getByRole("combobox", { name: "Has tags", exact: true })
   ).toHaveValue("any");

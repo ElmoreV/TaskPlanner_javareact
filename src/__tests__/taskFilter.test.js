@@ -223,26 +223,29 @@ test.each([
   ["every", [4, 5], [4]],
   ["any", [1, 2, 3, 4, 5], [1, 3, 4, 5]],
   ["none", [6], [2, 6]],
-])("selected tags combine with %s matching", (matchMode, expected, withoutSubtags) => {
-  const tasks = [
-    task(1, { topics: [10] }),
-    task(2, { topics: [11] }),
-    task(3, { topics: [20] }),
-    task(4, { topics: [10, 20] }),
-    task(5, { topics: [11, 20] }),
-    task(6),
-  ];
-  expect(
-    ids(apply(tasks, { tags: { selectedIds: [10, 20], matchMode } }))
-  ).toEqual(expected);
-  expect(
-    ids(
-      apply(tasks, {
-        tags: { selectedIds: [10, 20], matchMode, includeSubtags: false },
-      })
-    )
-  ).toEqual(withoutSubtags);
-});
+])(
+  "selected tags combine with %s matching",
+  (matchMode, expected, withoutSubtags) => {
+    const tasks = [
+      task(1, { topics: [10] }),
+      task(2, { topics: [11] }),
+      task(3, { topics: [20] }),
+      task(4, { topics: [10, 20] }),
+      task(5, { topics: [11, 20] }),
+      task(6),
+    ];
+    expect(
+      ids(apply(tasks, { tags: { selectedIds: [10, 20], matchMode } }))
+    ).toEqual(expected);
+    expect(
+      ids(
+        apply(tasks, {
+          tags: { selectedIds: [10, 20], matchMode, includeSubtags: false },
+        })
+      )
+    ).toEqual(withoutSubtags);
+  }
+);
 
 test("none matching preserves unrestricted searches and respects supertask tags", () => {
   const tasks = [
@@ -258,10 +261,12 @@ test("none matching preserves unrestricted searches and respects supertask tags"
     ids(apply(tasks, { tags: { selectedIds: [10], matchMode: "none" } }))
   ).toEqual([2, 3]);
   expect(
-    ids(apply(tasks, {
-      tasks: { tagSource: "taskAndSupertasks" },
-      tags: { selectedIds: [10], matchMode: "none" },
-    }))
+    ids(
+      apply(tasks, {
+        tasks: { tagSource: "taskAndSupertasks" },
+        tags: { selectedIds: [10], matchMode: "none" },
+      })
+    )
   ).toEqual([3]);
 });
 
@@ -407,7 +412,11 @@ test.each([
     expect(
       apply([task(1, { topics: [10] }), task(2, { topics: [20] })], {
         presentation,
-        tags: { selectedIds: [10, 30], includeSubtags: false, matchMode: "any" },
+        tags: {
+          selectedIds: [10, 30],
+          includeSubtags: false,
+          matchMode: "any",
+        },
         subtagContext: true,
       })
     ).toEqual({ taskIds: [1], tagIds });
@@ -442,7 +451,10 @@ test.each([
     expect(
       apply(tasks, {
         presentation: "withVisibleTasks",
-        tasks: { text: "2", statuses: ["unfinished", "transitivelyIrrelevant"] },
+        tasks: {
+          text: "2",
+          statuses: ["unfinished", "transitivelyIrrelevant"],
+        },
         taskContext,
       })
     ).toEqual({ taskIds, tagIds });
@@ -552,8 +564,10 @@ test("shared multi-level deadlines include completed and hidden subtasks without
     task(2, { name: "Parent B", subTaskIds: [3], unfolded: false }),
     task(3, { subTaskIds: [4], finishStatus: 1, unfolded: false }),
     task(1, {
-      name: "Parent A", dueTime: "2026-11-10T14:00:00Z",
-      subTaskIds: [3, 99, 3], unfolded: false,
+      name: "Parent A",
+      dueTime: "2026-11-10T14:00:00Z",
+      subTaskIds: [3, 99, 3],
+      unfolded: false,
     }),
     task(5, { name: "Parent C" }),
   ];
@@ -563,12 +577,17 @@ test("shared multi-level deadlines include completed and hidden subtasks without
     Object.freeze(record);
   });
   Object.freeze(data.tasks);
-  const result = filterTasks(data, settings({
-    tasks: {
-      text: "parent", statuses: ["unfinished"],
-      deadline: { kind: "within", interval: "30min" },
-    },
-  }), new Date("2026-11-10T12:00:00Z"));
+  const result = filterTasks(
+    data,
+    settings({
+      tasks: {
+        text: "parent",
+        statuses: ["unfinished"],
+        deadline: { kind: "within", interval: "30min" },
+      },
+    }),
+    new Date("2026-11-10T12:00:00Z")
+  );
   expect(visibleIds(data.tasks, result.isTaskVisible)).toEqual([2, 1]);
   expect(tasks.every((record) => !("transitiveDueTime" in record))).toBe(true);
 });
@@ -588,12 +607,30 @@ test.each([
 ])("deadline normalization handles %s", (_label, dueTime, valid) => {
   const tasks = [task(1, { subTaskIds: [2], dueTime }), task(2)];
   const now = new Date("2026-11-10T12:00:00Z");
-  expect(ids(apply(tasks, {
-    tasks: { deadline: { kind: "within", interval: "30min" } },
-  }, [], now))).toEqual(valid ? [1] : []);
-  expect(ids(apply(tasks, {
-    tasks: { deadline: { kind: "missing" } },
-  }, [], now))).toEqual(valid ? [2] : [1, 2]);
+  expect(
+    ids(
+      apply(
+        tasks,
+        {
+          tasks: { deadline: { kind: "within", interval: "30min" } },
+        },
+        [],
+        now
+      )
+    )
+  ).toEqual(valid ? [1] : []);
+  expect(
+    ids(
+      apply(
+        tasks,
+        {
+          tasks: { deadline: { kind: "missing" } },
+        },
+        [],
+        now
+      )
+    )
+  ).toEqual(valid ? [2] : [1, 2]);
 });
 
 test("invalid and null deadlines do not hide a valid descendant deadline", () => {
@@ -602,9 +639,18 @@ test("invalid and null deadlines do not hide a valid descendant deadline", () =>
     task(2, { dueTime: null, subTaskIds: [3] }),
     task(3, { dueTime: "2026-11-10T12:15:00Z" }),
   ];
-  expect(ids(apply(tasks, {
-    tasks: { deadline: { kind: "within", interval: "30min" } },
-  }, [], new Date("2026-11-10T12:00:00Z")))).toEqual([1, 2, 3]);
+  expect(
+    ids(
+      apply(
+        tasks,
+        {
+          tasks: { deadline: { kind: "within", interval: "30min" } },
+        },
+        [],
+        new Date("2026-11-10T12:00:00Z")
+      )
+    )
+  ).toEqual([1, 2, 3]);
 });
 
 test("deadline and relationship edits replace previous effective results", () => {
@@ -615,27 +661,46 @@ test("deadline and relationship edits replace previous effective results", () =>
   const query = { tasks: { deadline: { kind: "within", interval: "30min" } } };
   const now = new Date("2026-11-10T12:00:00Z");
   expect(ids(apply(tasks, query, [], now))).toEqual([]);
-  const edited = tasks.map((record) => record.id === 2
-    ? { ...record, dueTime: "2026-11-10T12:15:00Z" } : record);
+  const edited = tasks.map((record) =>
+    record.id === 2 ? { ...record, dueTime: "2026-11-10T12:15:00Z" } : record
+  );
   expect(ids(apply(edited, query, [], now))).toEqual([1, 2]);
-  const disconnected = edited.map((record) => record.id === 1
-    ? { ...record, subTaskIds: [] } : record);
+  const disconnected = edited.map((record) =>
+    record.id === 1 ? { ...record, subTaskIds: [] } : record
+  );
   expect(ids(apply(disconnected, query, [], now))).toEqual([2]);
   expect(ids(apply(edited, query, [], now))).toEqual([1, 2]);
-  expect(ids(apply(edited.filter((record) => record.id !== 2), {
-    tasks: { deadline: { kind: "missing" } },
-  }, [], now))).toEqual([1]);
+  expect(
+    ids(
+      apply(
+        edited.filter((record) => record.id !== 2),
+        {
+          tasks: { deadline: { kind: "missing" } },
+        },
+        [],
+        now
+      )
+    )
+  ).toEqual([1]);
   expect(tasks[0].transitiveDueTime).toBe("2099-01-01");
 });
 
-test.each([[2], [1]])("deadline calculation reports task cycles through %s", (childId) => {
-  const tasks = [task(1, { subTaskIds: [childId] }), task(2, { subTaskIds: [1] })];
-  for (const deadline of [{ kind: "missing" }, { kind: "within", interval: "30min" }]) {
-    expect(() => apply(tasks, { tasks: { deadline } }, []))
-      .toThrow(Error);
+test.each([[2], [1]])(
+  "deadline calculation reports task cycles through %s",
+  (childId) => {
+    const tasks = [
+      task(1, { subTaskIds: [childId] }),
+      task(2, { subTaskIds: [1] }),
+    ];
+    for (const deadline of [
+      { kind: "missing" },
+      { kind: "within", interval: "30min" },
+    ]) {
+      expect(() => apply(tasks, { tasks: { deadline } }, [])).toThrow(Error);
+    }
+    expect(tasks[0].subTaskIds).toEqual([childId]);
   }
-  expect(tasks[0].subTaskIds).toEqual([childId]);
-});
+);
 
 test.each([
   ["any", [1, 2, 3]],
@@ -735,31 +800,38 @@ test("V1 and V2 adapters produce equivalent visibility and selectable tag paths"
   }
 });
 
-test.each(["V1", "V2"])("%s tag-path search preserves empty name segments", (version) => {
-  const tasks = [task(1, { topics: [12] })];
-  const data = version === "V1"
-    ? adaptV1FilterData({
-        tasks,
-        topics: [tag(10, "Work", [tag(11, "", [tag(12, "Frontend")])])],
-      })
-    : adaptV2FilterData({
-        taskMap: { 1: { ...tasks[0], childTaskIds: [] } },
-        tagMap: {
-          10: { id: 10, name: "Work", childTagIds: [11] },
-          11: { id: 11, name: "", childTagIds: [12] },
-          12: { id: 12, name: "Frontend", childTagIds: [] },
-        },
-        tagTasksMap: { 12: [1] },
-      });
-  const result = filterTasks(data, settings({ tags: { pathQuery: "work//front" } }));
-  expect(result.selectableTags).toEqual([
-    { id: 10, path: "Work" },
-    { id: 11, path: "Work/" },
-    { id: 12, path: "Work//Frontend" },
-  ]);
-  expect(visibleIds(data.tasks, result.isTaskVisible)).toEqual([1]);
-  expect(visibleIds(data.tags, result.isTagVisible)).toEqual([10, 11, 12]);
-});
+test.each(["V1", "V2"])(
+  "%s tag-path search preserves empty name segments",
+  (version) => {
+    const tasks = [task(1, { topics: [12] })];
+    const data =
+      version === "V1"
+        ? adaptV1FilterData({
+            tasks,
+            topics: [tag(10, "Work", [tag(11, "", [tag(12, "Frontend")])])],
+          })
+        : adaptV2FilterData({
+            taskMap: { 1: { ...tasks[0], childTaskIds: [] } },
+            tagMap: {
+              10: { id: 10, name: "Work", childTagIds: [11] },
+              11: { id: 11, name: "", childTagIds: [12] },
+              12: { id: 12, name: "Frontend", childTagIds: [] },
+            },
+            tagTasksMap: { 12: [1] },
+          });
+    const result = filterTasks(
+      data,
+      settings({ tags: { pathQuery: "work//front" } })
+    );
+    expect(result.selectableTags).toEqual([
+      { id: 10, path: "Work" },
+      { id: 11, path: "Work/" },
+      { id: 12, path: "Work//Frontend" },
+    ]);
+    expect(visibleIds(data.tasks, result.isTaskVisible)).toEqual([1]);
+    expect(visibleIds(data.tags, result.isTagVisible)).toEqual([10, 11, 12]);
+  }
+);
 
 test("the transitive toggle adds exactly the inactive unfinished set across every four-task DAG", () => {
   const possibleLinks = [

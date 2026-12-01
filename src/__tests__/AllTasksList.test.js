@@ -413,8 +413,11 @@ test("browsing and keyboard selection keep the picker open; full paths affect al
     within(dialog).queryByRole("checkbox", { name: /Activiteiten\/Kopen/ })
   ).toBeNull();
   fireEvent.click(
-    within(within(dialog).getAllByText("Activiteiten", { exact: true })[0].closest("li"))
-      .getByRole("button", { name: "▸" })
+    within(
+      within(dialog)
+        .getAllByText("Activiteiten", { exact: true })[0]
+        .closest("li")
+    ).getByRole("button", { name: "▸" })
   );
   const checkbox = within(dialog).getByRole("checkbox", {
     name: /Activiteiten\/Kopen/,
@@ -449,29 +452,42 @@ test("inherited tags include all supertasks, precede direct tags and avoid dupli
     topicViewIndices: [2],
     completed: true,
   };
-  data.tasks.push(makeTask(5, "Grandparent", {
-    topics: [13],
-    topicViewIndices: [1],
-    subTaskIds: [1, 3],
-    unfolded: false,
-  }));
+  data.tasks.push(
+    makeTask(5, "Grandparent", {
+      topics: [13],
+      topicViewIndices: [1],
+      subTaskIds: [1, 3],
+      unfolded: false,
+    })
+  );
   const before = JSON.stringify(data);
   render(<Harness initialData={data} />);
   toggleFinishedStatuses();
   const child = topRows()[1];
-  const chips = () => within(child).getAllByTitle(/^(Grappig|Activiteiten\/Kopen|Werk)$/);
-  const inherited = screen.getByRole("checkbox", { name: "Show inherited tags" });
+  const chips = () =>
+    within(child).getAllByTitle(/^(Grappig|Activiteiten\/Kopen|Werk)$/);
+  const inherited = screen.getByRole("checkbox", {
+    name: "Show inherited tags",
+  });
   expect(inherited).not.toBeChecked();
   expect(chips().map((chip) => chip.textContent)).toEqual(["Grappig"]);
 
   fireEvent.click(inherited);
-  expect(chips().map((chip) => chip.textContent)).toEqual(["Kopen", "Werk", "Grappig"]);
+  expect(chips().map((chip) => chip.textContent)).toEqual([
+    "Kopen",
+    "Werk",
+    "Grappig",
+  ]);
   expect(chips()[0]).toHaveClass("inherited");
   expect(chips()[1]).toHaveClass("inherited");
   expect(chips()[2]).not.toHaveClass("inherited");
-  fireEvent.click(screen.getByRole("checkbox", { name: "Show full tag paths" }));
+  fireEvent.click(
+    screen.getByRole("checkbox", { name: "Show full tag paths" })
+  );
   expect(chips().map((chip) => chip.textContent)).toEqual([
-    "Activiteiten/Kopen", "Werk", "Grappig",
+    "Activiteiten/Kopen",
+    "Werk",
+    "Grappig",
   ]);
   fireEvent.click(inherited);
   expect(chips().map((chip) => chip.textContent)).toEqual(["Grappig"]);
@@ -489,18 +505,26 @@ test("the picker edits only direct assignments while inherited tags stay visible
   data.tasks[1] = { ...data.tasks[1], topicViewIndices: [2] };
   data.tasks[2] = { ...data.tasks[2], unfolded: false };
   render(<Harness initialData={data} />);
-  fireEvent.click(screen.getByRole("checkbox", { name: "Show inherited tags" }));
+  fireEvent.click(
+    screen.getByRole("checkbox", { name: "Show inherited tags" })
+  );
   const child = topRows()[1];
   fireEvent.click(within(child).getByRole("button", { name: "+Tag" }));
-  const assigned = within(child).getByRole("checkbox", { name: "Grappig Grappig" });
+  const assigned = within(child).getByRole("checkbox", {
+    name: "Grappig Grappig",
+  });
   expect(assigned).toBeChecked();
   expect(within(child).getByTitle("Grappig")).not.toHaveClass("inherited");
 
   fireEvent.click(assigned);
   expect(assigned).not.toBeChecked();
   expect(within(child).getByTitle("Grappig")).toHaveClass("inherited");
-  expect(within(child).queryByTitle("Grappig").querySelector("button")).toBeNull();
-  expect(within(topRows()[0]).getByTitle("Grappig")).not.toHaveClass("inherited");
+  expect(
+    within(child).queryByTitle("Grappig").querySelector("button")
+  ).toBeNull();
+  expect(within(topRows()[0]).getByTitle("Grappig")).not.toHaveClass(
+    "inherited"
+  );
   fireEvent.click(assigned);
   expect(assigned).toBeChecked();
   expect(within(child).getAllByTitle("Grappig")).toHaveLength(1);
@@ -578,8 +602,12 @@ test.each([true, false])(
       fancy,
     };
     const { rerender } = render(<TaskContainer {...props} />);
-    const removeButton = screen.getByRole("button", { name: "Remove task instance" });
-    expect(screen.getByText("+ Duplicate +").nextElementSibling).toBe(removeButton);
+    const removeButton = screen.getByRole("button", {
+      name: "Remove task instance",
+    });
+    expect(screen.getByText("+ Duplicate +").nextElementSibling).toBe(
+      removeButton
+    );
     fireEvent.click(removeButton);
 
     expect(setAppData).toHaveBeenCalledTimes(1);
@@ -594,7 +622,9 @@ test.each([true, false])(
     expect(updated.topics).toBe(data.topics);
     expect(JSON.stringify(data)).toBe(before);
     expect(setSelectedTasks).toHaveBeenCalledTimes(1);
-    expect(setSelectedTasks.mock.calls[0][0](selection)).toEqual([selection[1]]);
+    expect(setSelectedTasks.mock.calls[0][0](selection)).toEqual([
+      selection[1],
+    ]);
 
     rerender(
       <TaskContainer
@@ -604,7 +634,9 @@ test.each([true, false])(
         hasMultipleConnections={false}
       />
     );
-    expect(screen.queryByRole("button", { name: "Remove task instance" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Remove task instance" })
+    ).toBeNull();
   }
 );
 
@@ -614,24 +646,30 @@ test.each([
   ["single topic", View.VIEW_ALL_TASKS, { id: 10 }, undefined, [10]],
   ["All tasks view", View.VIEW_TAG_ALL_TASKS, { id: 10 }, undefined, [10, 12]],
   ["topic zero", View.VIEW_ALL_TASKS, { id: 0 }, undefined, [0, 12]],
-])("topic removal visibility for %s", (label, view, topic, superTask, topics) => {
-  render(
-    <TaskContainer
-      view={view}
-      task={makeTask(1, "Task", { topics, topicViewIndices: topics.map(() => 1) })}
-      topic={topic}
-      superTask={superTask}
-      hasMultipleConnections={topics.length + (superTask ? 1 : 0) > 1}
-      setAppData={jest.fn()}
-      selectedTasks={[]}
-      setSelectedTasks={jest.fn()}
-      fancy
-    />
-  );
-  expect(!!screen.queryByRole("button", { name: "Remove task instance" })).toBe(
-    label === "topic zero" || label === "subtask"
-  );
-});
+])(
+  "topic removal visibility for %s",
+  (label, view, topic, superTask, topics) => {
+    render(
+      <TaskContainer
+        view={view}
+        task={makeTask(1, "Task", {
+          topics,
+          topicViewIndices: topics.map(() => 1),
+        })}
+        topic={topic}
+        superTask={superTask}
+        hasMultipleConnections={topics.length + (superTask ? 1 : 0) > 1}
+        setAppData={jest.fn()}
+        selectedTasks={[]}
+        setSelectedTasks={jest.fn()}
+        fancy
+      />
+    );
+    expect(
+      !!screen.queryByRole("button", { name: "Remove task instance" })
+    ).toBe(label === "topic zero" || label === "subtask");
+  }
+);
 
 test("the view selects actions independently of the app data updater", () => {
   const task = makeTask(1, "Parent", { subTaskIds: [2] });
@@ -688,7 +726,11 @@ test("optional Task features require their callback rather than a mode flag", ()
 
 test("topic assignment inserts at position one and removal restores ordering without mutation", () => {
   const data = makeData();
-  data.tasks[0] = { ...data.tasks[0], topics: [11, 12], topicViewIndices: [1, 1] };
+  data.tasks[0] = {
+    ...data.tasks[0],
+    topics: [11, 12],
+    topicViewIndices: [1, 1],
+  };
   data.tasks[1] = { ...data.tasks[1], topicViewIndices: [2] };
   data.tasks[2] = { ...data.tasks[2], topics: [11], topicViewIndices: [2] };
   const before = JSON.stringify(data.tasks);

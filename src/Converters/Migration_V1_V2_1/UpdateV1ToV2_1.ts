@@ -13,7 +13,6 @@ import {
 } from "../../Structure/V2_types.ts";
 import { compareV1 } from "../../Structure/Comparison/compareV1.ts";
 
-
 // Migration function
 export const convert_v1_to_v2_1 = (
   tasksV1: V1_Task[],
@@ -294,8 +293,8 @@ export const ensureRoundtripStability = (
     newRootTaskIds
   );
   const { topics: topicsV1, tasks: tasksV1 } = res2;
-  const areEqual = compareV1(tasks,topics,tasksV1,topicsV1);
-  if (areEqual===false) {
+  const areEqual = compareV1(tasks, topics, tasksV1, topicsV1);
+  if (areEqual === false) {
     console.error("Tasks and topics are different after comparison.");
   }
 };

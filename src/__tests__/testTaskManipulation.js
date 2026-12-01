@@ -81,7 +81,11 @@ it("deleteTopic_invalid_topic_id", () => {
   newTopics = structuredClone(topics);
   const invalidId = 240;
   //Act
-  getDeleteTopic(setAppData, { topics: freshTopics, tasks: freshTasks }, invalidId)();
+  getDeleteTopic(
+    setAppData,
+    { topics: freshTopics, tasks: freshTasks },
+    invalidId
+  )();
   expect(newTopics).toEqual(topics);
   expect(newTasks).toEqual(tasks);
 });
@@ -95,7 +99,11 @@ it("deleteTopic_happy_path", () => {
   newTopics = structuredClone(topics);
   const validId = 1;
   //Act
-  getDeleteTopic(setAppData, { topics: freshTopics, tasks: freshTasks }, validId)();
+  getDeleteTopic(
+    setAppData,
+    { topics: freshTopics, tasks: freshTasks },
+    validId
+  )();
   //Assert
   expect(newTopics).toEqual([
     {
@@ -156,7 +164,13 @@ it("keeps orphan records and shared subtasks when deleting topics", () => {
   };
   let result;
 
-  getDeleteTopic((next) => { result = next; }, appData, 10)();
+  getDeleteTopic(
+    (next) => {
+      result = next;
+    },
+    appData,
+    10
+  )();
 
   const expectedTasks = [
     makeTask(0, { subTaskIds: [3] }),
@@ -172,14 +186,24 @@ it("keeps orphan records and shared subtasks when deleting topics", () => {
   expect(result.tasks).toEqual(expectedTasks);
   expect(result.topics.map((topic) => topic.id)).toEqual([20, 30]);
 
-  getDeleteTopic((next) => { result = next; }, result, 20)();
+  getDeleteTopic(
+    (next) => {
+      result = next;
+    },
+    result,
+    20
+  )();
 
   expect(result.tasks).toEqual(expectedTasks);
   expect(result.topics.map((topic) => topic.id)).toEqual([30]);
 });
 
 it("reports a missing subtask relationship without removing a sibling", () => {
-  const sourceTasks = [makeTask(1, { subTaskIds: [2, 3] }), makeTask(2), makeTask(3)];
+  const sourceTasks = [
+    makeTask(1, { subTaskIds: [2, 3] }),
+    makeTask(2),
+    makeTask(3),
+  ];
   const error = jest.spyOn(console, "error").mockImplementation(() => {});
 
   try {
@@ -203,9 +227,9 @@ it("removes both distinct source relationships for a shared selected task", () =
   ];
   let result;
 
-  getMoveTasks([{ id: 20, subtopics: [] }], sourceTasks, (next) => { result = next; })(
-    [2, 2], [undefined, null], [1, 4], 20, 1, null
-  );
+  getMoveTasks([{ id: 20, subtopics: [] }], sourceTasks, (next) => {
+    result = next;
+  })([2, 2], [undefined, null], [1, 4], 20, 1, null);
 
   expect(result.find((task) => task.id === 1).subTaskIds).toEqual([3]);
   expect(result.find((task) => task.id === 4).subTaskIds).toEqual([5]);
