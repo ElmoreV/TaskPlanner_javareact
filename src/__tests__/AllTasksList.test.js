@@ -474,6 +474,93 @@ test("Categorize task features retain the existing actions", () => {
   expect(screen.getByRole("textbox")).toHaveValue("Editable task");
 });
 
+test.each([true, false])(
+  "removing a direct topic occurrence preserves the task and its other connections (fancy=%s)",
+  (fancy) => {
+    const data = makeData();
+    data.tasks[0] = {
+      ...data.tasks[0],
+      topics: [10, 12],
+      topicViewIndices: [1, 3],
+    };
+    data.tasks[2] = {
+      ...data.tasks[2],
+      topics: [10],
+      topicViewIndices: [2],
+    };
+    const before = JSON.stringify(data);
+    const setAppData = jest.fn();
+    const setSelectedTasks = jest.fn();
+    const selection = [
+      { taskId: 1, topicId: 10, superTaskId: null },
+      { taskId: 1, topicId: 12, superTaskId: null },
+    ];
+    const props = {
+      view: View.VIEW_ALL_TASKS,
+      task: data.tasks[0],
+      topic: data.topics[0],
+      hasMultipleConnections: true,
+      setAppData,
+      selectedTasks: selection,
+      setSelectedTasks,
+      fancy,
+    };
+    const { rerender } = render(<TaskContainer {...props} />);
+    const removeButton = screen.getByRole("button", { name: "Remove task instance" });
+    expect(screen.getByText("+ Duplicate +").nextElementSibling).toBe(removeButton);
+    fireEvent.click(removeButton);
+
+    expect(setAppData).toHaveBeenCalledTimes(1);
+    const updated = setAppData.mock.calls[0][0](data);
+    expect(updated.tasks).toHaveLength(data.tasks.length);
+    expect(updated.tasks[0]).toEqual({
+      ...data.tasks[0],
+      topics: [12],
+      topicViewIndices: [3],
+    });
+    expect(updated.tasks[2].topicViewIndices).toEqual([1]);
+    expect(updated.topics).toBe(data.topics);
+    expect(JSON.stringify(data)).toBe(before);
+    expect(setSelectedTasks).toHaveBeenCalledTimes(1);
+    expect(setSelectedTasks.mock.calls[0][0](selection)).toEqual([selection[1]]);
+
+    rerender(
+      <TaskContainer
+        {...props}
+        task={updated.tasks[0]}
+        topic={data.topics[1]}
+        hasMultipleConnections={false}
+      />
+    );
+    expect(screen.queryByRole("button", { name: "Remove task instance" })).toBeNull();
+  }
+);
+
+test.each([
+  ["subtask", View.VIEW_ALL_TASKS, undefined, { id: 3 }, [10, 12]],
+  ["task without topics", View.VIEW_ALL_TASKS, undefined, undefined, []],
+  ["single topic", View.VIEW_ALL_TASKS, { id: 10 }, undefined, [10]],
+  ["All tasks view", View.VIEW_TAG_ALL_TASKS, { id: 10 }, undefined, [10, 12]],
+  ["topic zero", View.VIEW_ALL_TASKS, { id: 0 }, undefined, [0, 12]],
+])("topic removal visibility for %s", (label, view, topic, superTask, topics) => {
+  render(
+    <TaskContainer
+      view={view}
+      task={makeTask(1, "Task", { topics, topicViewIndices: topics.map(() => 1) })}
+      topic={topic}
+      superTask={superTask}
+      hasMultipleConnections={topics.length + (superTask ? 1 : 0) > 1}
+      setAppData={jest.fn()}
+      selectedTasks={[]}
+      setSelectedTasks={jest.fn()}
+      fancy
+    />
+  );
+  expect(!!screen.queryByRole("button", { name: "Remove task instance" })).toBe(
+    label === "topic zero" || label === "subtask"
+  );
+});
+
 test("the view selects actions independently of the app data updater", () => {
   const task = makeTask(1, "Parent", { subTaskIds: [2] });
   const setAppData = jest.fn();

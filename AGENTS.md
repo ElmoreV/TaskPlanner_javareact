@@ -16,6 +16,8 @@ Please do not use aria-xx or add many small tooltips or extra text underneath al
   outputs, using a comparison table and concrete code examples where useful.
 - Keep README.md focused on installation, building and information that helps a
   person choose the taskplanner. Put implementation and review notes here.
+- When adding third-party icons, fonts or other assets, update CREDITS.md with
+  attribution, source links and the applicable license.
 - Do not use Python for this work. Use patches and the project's tooling.
 - Use Bun for project scripts and tooling, not npm.
 - Inspect the current checkout and owning source before continuing a handoff.

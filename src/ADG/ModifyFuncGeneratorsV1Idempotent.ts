@@ -441,15 +441,31 @@ const setTaskTopicV1Pure = (
   if (task.topics.includes(topicId) === assigned) return tasks;
 
   // Atomic operations mutate task objects and membership arrays.
-  const nextTasks = tasks.map((entry) => ({
+  const tasksCopy = tasks.map((entry) => ({
     ...entry,
     topics: [...entry.topics],
     topicViewIndices: [...entry.topicViewIndices],
   }));
 
   return assigned
-    ? insertTaskInstanceIntoTopicV1(nextTasks, taskId, topicId, 1)
-    : removeTaskInstanceFromTopicV1(nextTasks, taskId, topicId);
+    ? insertTaskInstanceIntoTopicV1(tasksCopy, taskId, topicId, 1)
+    : removeTaskInstanceFromTopicV1(tasksCopy, taskId, topicId);
+};
+
+const removeSubtaskV1Pure = (
+  tasks: V1_Task[],
+  taskId: number,
+  superTaskId: number
+): V1_Task[] => {
+  const superTask = findTaskByTaskIdV1(tasks, superTaskId);
+  if (!superTask?.subTaskIds?.includes(taskId)) return tasks;
+
+  // The atomic removal mutates the supertask's subTaskIds.
+  const tasksCopy = tasks.map((task) => task === superTask
+    ? { ...task, subTaskIds: [...task.subTaskIds] }
+    : task
+  );
+  return removeTaskInstanceFromTaskV1(tasksCopy, taskId, superTaskId);
 };
 
 export { deleteTaskV1Pure };
@@ -457,3 +473,4 @@ export { duplicateTaskV1Pure };
 export { moveTasksV1Pure };
 export { addNewSubtaskV1Pure };
 export { setTaskTopicV1Pure };
+export { removeSubtaskV1Pure };

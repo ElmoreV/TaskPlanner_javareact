@@ -12,6 +12,7 @@ import FilterBar from "../Filters/FilterBar";
 import { useTaskFilter } from "../Filters/useTaskFilter";
 import TopicContainer from "../Topics/TopicContainer.tsx";
 import TaskContainer from "../Tasks/TaskContainer.tsx";
+import { createParentTaskPathLookupV1 } from "../ADG/FindItemsV1";
 import { convert_v1_to_v2 } from "../Converters/Migration_V1_V2/UpdateV1ToV2.ts";
 import { View } from "../Structure/View";
 
@@ -33,6 +34,10 @@ const TaskList = (props) => {
   // of time during recursiveShow
   const tasksById = useMemo(
     () => new Map(tasks.map((task) => [task.id, task])),
+    [tasks]
+  );
+  const getParentTaskPaths = useMemo(
+    () => createParentTaskPathLookupV1(tasks),
     [tasks]
   );
   const setTasks = (newTasks) => {
@@ -168,6 +173,9 @@ const TaskList = (props) => {
             task={task}
             topic={topic}
             superTask={superTask}
+            hasMultipleConnections={
+              task.topics.length + getParentTaskPaths(task.id, false).length > 1
+            }
             setAppData={setAppData}
             selectedTasks={selectedTasks}
             setSelectedTasks={setSelectedTasks}

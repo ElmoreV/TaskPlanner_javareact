@@ -6,6 +6,7 @@ import {
   addNewSubtaskV1Pure,
   duplicateTaskV1Pure,
   moveTasksV1Pure,
+  removeSubtaskV1Pure,
 setTaskTopicV1Pure,
 } from "../ADG/ModifyFuncGeneratorsV1Idempotent.ts";
 
@@ -118,6 +119,7 @@ view,
     task,
     topic,
     superTask,
+    hasMultipleConnections,
     setAppData,
     topics,
     selectedTasks,
@@ -173,6 +175,7 @@ view,
   );
   const deleteTask = useCallbackify(deleteTaskV1Pure, setAppData);
   const addNewSubtask = useCallbackify(addNewSubtaskV1Pure, setAppData);
+  const removeSubtask = useCallbackify(removeSubtaskV1Pure, setAppData);
 
   const moveTasks = useCallbackifyTopics(moveTasksV1Pure, setAppData);
   const duplicateTask = useCallbackifyTopics(duplicateTaskV1Pure, setAppData);
@@ -182,6 +185,17 @@ const setTaskTopicCallback = useCallbackifyTopics(setTaskTopicV1Pure, setAppData
       setTaskTopicCallback(task.id, topicId,assigned),
     [setTaskTopicCallback, task.id]
   )
+
+  const removeInstanceCallback = useCallback(
+    (taskId, topicId, superTaskId) => {
+      if (topicId != null) {
+        setTaskTopicCallback(taskId, topicId, false);
+      } else if (superTaskId != null) {
+        removeSubtask(taskId, superTaskId);
+      }
+    },
+    [setTaskTopicCallback, removeSubtask]
+  );
 
   const addTaskToSelectionCallback = useCallbackifySelectedTasks(
     addTaskToSelection,
@@ -246,6 +260,12 @@ features.includes("selection") &&
       // deleteFromSelection={() => deleteTaskFromSelection(selectedTasks, setSelectedTasks, task.id, topic && topic.id, superTask && superTask.id)}
       moveTasks={features.includes("move") ? moveTasks : undefined}
       duplicateTask={features.includes("duplicate") ? duplicateTask : undefined}
+      // Remove only this task instance when another one with a topic or a supertask exists.
+      removeInstance={
+        features.includes("removeInstance") && (topic || superTask) && hasMultipleConnections
+          ? removeInstanceCallback
+          : undefined
+      }
       fancy={fancy}
       toggleFold={
         features.includes("fold") ? toggleFoldTaskCallback : undefined

@@ -5,6 +5,7 @@
 
 import React, { useState } from "react";
 import deleteIcon from "./delete.svg";
+import closeIcon from "./close.svg";
 import fancyStyles from "./TaskContentFancy.module.css";
 import simpleStyles from "./TaskContentSimple.module.css";
 import splitButtonStyles from "./SplitButton.module.css";
@@ -29,6 +30,7 @@ const TaskContent = (props) => {
     dragHandlers,
     dropHandlers,
     duplicateDragHandlers,
+    removeInstance,
     name,
     textEditHandlers,
     inputRef,
@@ -138,6 +140,22 @@ const TaskContent = (props) => {
             </span>
           )}
 
+          {removeInstance && (
+            <button
+              type="button"
+              className={styles.taskRemoveInstance}
+              onClick={captureClick(removeInstance)}
+            >
+              <img
+                src={closeIcon}
+                alt="Remove task instance"
+                width={18.5}
+                height={18.5}
+                style={{ display: "block" }}
+              />
+            </button>
+          )}
+
           {(completeTask || markTaskIrrelevant || markTaskImpossible) && (
             <FinishTaskSplitButton
               completeTask={completeTask}
@@ -245,7 +263,7 @@ const TaskContent = (props) => {
               <option value="3month">In 3 months</option>
             </select>
           )}
-                    {deleteTask && (
+          {deleteTask && (
             <button
               className={styles.taskDelete}
               onClick={captureClick(deleteTask)}

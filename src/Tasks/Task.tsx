@@ -57,6 +57,7 @@ const Task = (props) => {
     deleteFromSelection,
     selected,
     duplicateTask,
+    removeInstance,
     taskTopics,
     addSubTask,
     hasSubTasks,
@@ -554,6 +555,9 @@ const Task = (props) => {
         })
       }
       duplicateDragHandlers={duplicateDragHandlers}
+      removeInstance={
+        removeInstance && unselect(() => removeInstance(id, currentTopicId, currentSuperTaskId))
+      }
       fancy={fancy}
       onDueDateChange={setDueTime ? onDueDateChange : undefined}
       currentDueDateStr={dueTimeStr}

@@ -14,6 +14,7 @@ type TaskFeature =
   | "deadline"
   | "selection"
   | "lastCompletion"
+  | "removeInstance"
   | "tagEditing";
 
 interface TaskViewConfig {
@@ -37,6 +38,7 @@ export const TASK_CONFIG_BY_VIEW: Partial<Record<View, TaskViewConfig>> = {
       "deadline",
       "selection",
       "lastCompletion",
+      "removeInstance",
     ],
   },
   [View.VIEW_TAG_ALL_TASKS]: {

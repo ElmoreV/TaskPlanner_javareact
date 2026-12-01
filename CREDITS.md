@@ -8,6 +8,14 @@
 - License: [Apache License 2.0](https://github.com/google/material-design-icons/blob/master/LICENSE).
 - Used in `src/Tasks/delete.svg`, with the fill color changed to red.
 
+## Close icon
+
+- Material Symbols Outlined `close` by Google.
+- Source: [Google Fonts icons](https://fonts.google.com/icons?selected=Material+Symbols+Outlined:close:FILL@0;wght@400;GRAD@0;opsz@24).
+- Original SVG: [Google Material Design icons repository](https://github.com/google/material-design-icons/blob/master/symbols/web/close/materialsymbolsoutlined/close_24px.svg).
+- License: [Apache License 2.0](https://github.com/google/material-design-icons/blob/master/LICENSE).
+- Used in `src/Tasks/close.svg`, with the requested fill color `#1f1f1f`.
+
 ## Font
 
 - Roboto by The Roboto Project Authors; designed by Christian Robertson, ParaType and Font Bureau.

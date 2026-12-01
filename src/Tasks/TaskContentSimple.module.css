@@ -89,6 +89,7 @@ span.topicPath {
 }
 
 button.taskDelete,
+button.taskRemoveInstance,
 button.moveToWeek,
 button.makeRepeated,
 button.taskComplete,
