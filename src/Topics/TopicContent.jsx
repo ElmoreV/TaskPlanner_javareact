@@ -1,6 +1,7 @@
 //TopicContent.js
 import fancyStyles from "./TopicContentFancy.module.css";
 import simpleStyles from "./TopicContentSimple.module.css";
+import visibilityOffIcon from "./visibility_off.svg";
 
 const TopicContent = (props) => {
   const {
@@ -28,7 +29,6 @@ const TopicContent = (props) => {
   const styles = fancy ? fancyStyles : simpleStyles;
 
   const hiddenItemsStr =
-    " (" +
     [
       hiddenTaskCount > 0 &&
         `${hiddenTaskCount} ${hiddenTaskCount === 1 ? "task" : "tasks"}`,
@@ -37,7 +37,7 @@ const TopicContent = (props) => {
     ]
       .filter(Boolean)
       .join(", ") +
-    " hidden)";
+    " hidden";
 
   return (
     <div
@@ -58,11 +58,18 @@ const TopicContent = (props) => {
         ) : (
           <span onDoubleClick={toggleEdit}>{name}</span>
         )}
-        {(hiddenTaskCount > 0 || hiddenSubtagCount > 0) && (
-          <span>{hiddenItemsStr}</span>
-        )}
       </div>
       <div className={styles.buttonList}>
+        {(hiddenTaskCount > 0 || hiddenSubtagCount > 0) && (
+          <img
+            src={visibilityOffIcon}
+            alt="Hidden tasks or subtags"
+            title={hiddenItemsStr}
+            width={22}
+            height={22}
+            className={styles.hiddenItemsIcon}
+          />
+        )}
         {handleMoveSelectionClick ? (
           <button
             className={styles.topicMoveSelection}

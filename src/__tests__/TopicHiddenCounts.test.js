@@ -76,8 +76,12 @@ test.each([true, false])(
   "counts only direct task memberships and immediate subtags (fancy=%s)",
   (fancy) => {
     render(view(makeData(), searchSettings(), fancy));
-    expect(row("Work").getByText("(1 task, 1 subtag hidden)")).toBeVisible();
-    expect(row("Other").getByText("(1 task hidden)")).toBeVisible();
+    expect(row("Work").getByTitle("1 task, 1 subtag hidden")).toBeVisible();
+    expect(row("Other").getByTitle("1 task hidden")).toBeVisible();
+    const icon = row("Work").getByRole("img", { name: "Hidden tasks or subtags" });
+    expect(icon).toHaveAttribute("src", "visibility_off.svg");
+    expect(icon.closest("button")).toBeNull();
+    expect(screen.queryByText(/1 task.*hidden/)).not.toBeInTheDocument();
     expect(
       screen.queryByText("Branch", { exact: true })
     ).not.toBeInTheDocument();
@@ -97,27 +101,30 @@ test("folding topics and tasks preserves counts and omits visible folded childre
     tasks: data.tasks.map((entry) => ({ ...entry, unfolded: false })),
   };
   rerender(view(folded, settings));
-  expect(row("Work").getByText("(1 task, 1 subtag hidden)")).toBeVisible();
-  expect(row("Other").getByText("(1 task hidden)")).toBeVisible();
+  expect(row("Work").getByTitle("1 task, 1 subtag hidden")).toBeVisible();
+  expect(row("Other").getByTitle("1 task hidden")).toBeVisible();
   // With no exclusions, the folded children alone do not produce a count.
   rerender(
     view(folded, createFilterSettings({ presentation: { tags: "all" } }))
   );
-  expect(screen.queryByText(/hidden\)/)).not.toBeInTheDocument();
+  expect(screen.queryByTitle(/ hidden$/)).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("img", { name: "Hidden tasks or subtags" })
+  ).not.toBeInTheDocument();
 });
 
 test("counts status exclusions with default settings and omits zero subtags", () => {
   render(view(makeData(), undefined));
-  expect(row("Work").getByText("(1 task hidden)")).toBeVisible();
-  expect(row("Other").getByText("(1 task hidden)")).toBeVisible();
-  expect(row("Branch").queryByText(/hidden\)/)).not.toBeInTheDocument();
+  expect(row("Work").getByTitle("1 task hidden")).toBeVisible();
+  expect(row("Other").getByTitle("1 task hidden")).toBeVisible();
+  expect(row("Branch").queryByTitle(/ hidden$/)).not.toBeInTheDocument();
 });
 
 test("context and tag presentation update counts using final visibility", () => {
   const data = makeData();
   data.tasks[3].subTaskIds = [1];
   const { rerender } = render(view(data, searchSettings()));
-  expect(row("Work").getByText("(1 task, 1 subtag hidden)")).toBeVisible();
+  expect(row("Work").getByTitle("1 task, 1 subtag hidden")).toBeVisible();
   rerender(
     view(
       data,
@@ -127,8 +134,8 @@ test("context and tag presentation update counts using final visibility", () => 
       })
     )
   );
-  expect(row("Work").getByText("(1 subtag hidden)")).toBeVisible();
-  expect(row("Other").queryByText(/hidden\)/)).not.toBeInTheDocument();
+  expect(row("Work").getByTitle("1 subtag hidden")).toBeVisible();
+  expect(row("Other").queryByTitle(/ hidden$/)).not.toBeInTheDocument();
   rerender(
     view(
       data,
@@ -138,7 +145,7 @@ test("context and tag presentation update counts using final visibility", () => 
       })
     )
   );
-  expect(row("Work").getByText("(1 task hidden)")).toBeVisible();
+  expect(row("Work").getByTitle("1 task hidden")).toBeVisible();
   expect(screen.getByText("Leaf", { exact: true })).toBeVisible();
 });
 
@@ -164,10 +171,10 @@ test("counts update after membership changes and pluralize nonzero totals", () =
     ),
   };
   rerender(view(next, settings));
-  expect(row("Work").getByText("(2 tasks, 2 subtags hidden)")).toBeVisible();
-  expect(row("Other").getByText("(1 task hidden)")).toBeVisible();
+  expect(row("Work").getByTitle("2 tasks, 2 subtags hidden")).toBeVisible();
+  expect(row("Other").getByTitle("1 task hidden")).toBeVisible();
   rerender(view(next, createFilterSettings({ presentation: { tags: "all" } })));
-  expect(screen.queryByText(/hidden\)/)).not.toBeInTheDocument();
+  expect(screen.queryByTitle(/ hidden$/)).not.toBeInTheDocument();
 });
 
 test("count lookups retain their identity across renders with unchanged filter inputs", () => {
