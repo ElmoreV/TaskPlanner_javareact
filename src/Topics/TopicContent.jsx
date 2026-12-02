@@ -2,6 +2,7 @@
 import fancyStyles from "./TopicContentFancy.module.css";
 import simpleStyles from "./TopicContentSimple.module.css";
 import visibilityOffIcon from "./visibility_off.svg";
+import deleteIcon from "../Tasks/delete.svg";
 
 const TopicContent = (props) => {
   const {
@@ -95,8 +96,18 @@ const TopicContent = (props) => {
           </button>
         )}
         {handleDeleteClick && (
-          <button className={styles.topicDelete} onClick={handleDeleteClick}>
-            Delete
+          <button
+            className={styles.topicDelete}
+            onClick={handleDeleteClick}
+            title="Delete tag"
+          >
+            <img
+              src={deleteIcon}
+              alt="Delete tag"
+              width={18.5}
+              height={18.5}
+              style={{ display: "block", opacity: 0.6 }}
+            />
           </button>
         )}
       </div>

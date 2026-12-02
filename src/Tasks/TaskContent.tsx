@@ -263,9 +263,13 @@ const TaskContent = (props) => {
               <option value="3month">In 3 months</option>
             </select>
           )}
+          {/* Note: the title tooltip doesn't show up 
+          when the browser window is not in focus
+          even when hovering over it */}
           {deleteTask && (
             <button
               className={styles.taskDelete}
+              title="Delete task"
               onClick={captureClick(deleteTask)}
             >
               <img
@@ -273,7 +277,7 @@ const TaskContent = (props) => {
                 alt="Delete task"
                 width={18.5}
                 height={18.5}
-                style={{ display: "block" }}
+                style={{ display: "block", opacity: 0.6 }}
               />
             </button>
           )}
