@@ -217,6 +217,10 @@ export const filterTasks = (
     if (count > 0) hiddenSubtagCountsByTagId.set(tagId, count);
   });
   return {
+    visibleTaskCount: displayTaskIds.size,
+    totalTaskCount: tasksById.size,
+    visibleTagCount: displayTagIds.size,
+    totalTagCount: tagsById.size,
     selectableTags,
     isTaskVisible: (task) => displayTaskIds.has(task.id),
     isTagVisible: (tag) => displayTagIds.has(tag.id),

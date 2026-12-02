@@ -102,6 +102,65 @@ function FilterableView({ Component, ...props }) {
   );
 }
 
+test.each([
+  View.VIEW_ALL_TASKS,
+  View.VIEW_PLANNED_TASKS,
+  View.VIEW_ADD_TASKS,
+  View.VIEW_TAG_ALL_TASKS,
+  View.VIEW_TASK_GRAPH,
+])("view %s shows shared filter counts independently of folding", (view) => {
+  render(
+    <Results
+      view={view}
+      initialData={{
+        ...data,
+        topics: data.topics.map((tag) => ({ ...tag, unfolded: false })),
+        tasks: data.tasks.map((entry) => ({ ...entry, unfolded: false })),
+      }}
+      initialSettings={createFilterSettings()}
+    />
+  );
+  expect(screen.getByText("2 of 2 tasks visible")).toBeVisible();
+  expect(screen.getByText("2 of 2 tags visible")).toBeVisible();
+  fireEvent.change(screen.getByPlaceholderText("Search tasks"), {
+    target: { value: "gro" },
+  });
+  expect(screen.getByText("1 of 2 tasks visible")).toBeVisible();
+  expect(screen.getByText("0 of 2 tags visible")).toBeVisible();
+});
+
+test("counts include displayed context and count shared tasks only once", () => {
+  render(
+    <Results
+      initialData={{
+        topics: data.topics,
+        tasks: [
+          task(1, "Parent A", { subTaskIds: [2], topics: [10] }),
+          task(2, "Child", { topics: [11] }),
+          task(3, "Parent B", { subTaskIds: [2], topics: [10] }),
+        ],
+      }}
+      initialSettings={createFilterSettings({
+        match: { tasks: { text: "Child" } },
+        context: { tasks: "ancestors" },
+      })}
+    />
+  );
+  expect(screen.getByText("3 of 3 tasks visible")).toBeVisible();
+  expect(screen.getByText("2 of 2 tags visible")).toBeVisible();
+  openGroup("Display");
+  fireEvent.change(screen.getByRole("combobox", { name: "Show tasks" }), {
+    target: { value: "none" },
+  });
+  expect(screen.getByText("1 of 3 tasks visible")).toBeVisible();
+});
+
+test("empty data shows zero totals", () => {
+  render(<Results initialData={{ tasks: [], topics: [] }} />);
+  expect(screen.getByText("0 of 0 tasks visible")).toBeVisible();
+  expect(screen.getByText("0 of 0 tags visible")).toBeVisible();
+});
+
 test("real view switches preserve independent filters, and reset restores view defaults", () => {
   const { unmount } = render(<App />);
   fireEvent.change(screen.getByPlaceholderText("Search tasks"), {

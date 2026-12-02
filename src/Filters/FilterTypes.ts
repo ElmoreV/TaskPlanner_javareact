@@ -133,6 +133,10 @@ export interface FilterViewConfig {
 }
 
 export interface FilterResult {
+  visibleTaskCount: number;
+  totalTaskCount: number;
+  visibleTagCount: number;
+  totalTagCount: number;
   selectableTags: readonly SelectableFilterTag[];
   isTaskVisible(task: Pick<FilterTask, "id">): boolean;
   isTagVisible(tag: Pick<FilterTag, "id">): boolean;

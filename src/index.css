@@ -315,6 +315,11 @@ ul {
   /* flex-basis: 100%; */
   display:contents;
 }
+.task-list-header .filter-counts {
+  margin-left: auto;
+  font-size: 0.8em;
+  white-space: nowrap;
+}
 /* .task-list-header label {
   display: inline-flex;
   align-items: center;

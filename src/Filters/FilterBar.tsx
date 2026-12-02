@@ -557,6 +557,14 @@ const FilterBar = ({
         Clear filters
       </button>
       {children && <div className="filter-actions">{children}</div>}
+      <div className="filter-counts">
+        <div>
+          {taskFilter.visibleTaskCount} of {taskFilter.totalTaskCount} tasks visible
+        </div>
+        <div>
+          {taskFilter.visibleTagCount} of {taskFilter.totalTagCount} tags visible
+        </div>
+      </div>
     </div>
   );
 };
