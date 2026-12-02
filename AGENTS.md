@@ -20,6 +20,9 @@ Please do not use aria-xx or add many small tooltips or extra text underneath al
   attribution, source links and the applicable license.
 - Do not use Python for this work. Use patches and the project's tooling.
 - Use Bun for project scripts and tooling, not npm.
+- Run `bun run format` to clean up code formatting with Prettier. It formats
+  JavaScript/TypeScript files across the repository; inspect the diff and keep
+  unrelated formatting changes out of a scoped change.
 - Inspect the current checkout and owning source before continuing a handoff.
   The user reviews and commits between discussions, and other chats may be
   changing the same workspace. Preserve unrelated changes.
@@ -63,6 +66,15 @@ Please do not use aria-xx or add many small tooltips or extra text underneath al
 - Report measured findings, proposed fixes, approved changes and verified
   outcomes separately. Do not promise that a whole parent function's time will
   disappear when optimizing one of its callees.
+- Memoization must hold through the complete caller chain. Unchanged compiler
+  output for TaskContent alone does not establish that rows avoid rendering.
+  Check runtime renders and prop identities: unaffected rows should be skipped,
+  and changing a count should not recreate unrelated action handlers.
+- Vite uses annotation-only React Compiler; inspect current directives instead
+  of assuming a component is compiled. Ordinary Jest does not enable that
+  compiler, so compiler-dependent behavior needs verification with compiled code.
+- Prefer primitive presentation props and reuse existing memoized calculations.
+  Existing Set/Map sizes provide totals without rescanning data for each row.
 - When asked for another-chat prompt, include the bounded problem, source and
   profile pointers, measured evidence, proposed direction, behavior to preserve,
   unresolved decisions and focused verification. Keep unrelated findings out of
@@ -283,10 +295,15 @@ A view supplies its stored filterSettings snapshot (undefined before its first c
     <FilterBar taskFilter={taskFilter}>{/* Existing view actions */}</FilterBar>
     {tasks.filter(taskFilter.isTaskVisible).map(renderTask)}
 
-Categorize also uses taskFilter.isTagVisible. FilterResult exposes only
-isTaskVisible, isTagVisible and selectableTags. Matching/display ID sets remain
-internal; separate context-only sets are unnecessary and are not calculated.
+Categorize also uses taskFilter.isTagVisible. Matching/display ID sets remain
+internal; consumers use visibility predicates and derived counts. Separate
+context-only sets are unnecessary and are not calculated.
 Tests enumerate visible task/tag IDs through the same predicates as the views.
+
+Shared filter visibility and actual view membership are different boundaries:
+Planned and Add apply additional membership rules in their renderers. Clarify
+which boundary a visible count describes. For DAG-wide summaries, count unique
+IDs rather than rendered occurrences; folding is a separate presentation concern.
 
 filterTasks creates isTaskVisible and isTagVisible in its returned FilterResult.
 They check whether the supplied object's ID is in displayTaskIds or displayTagIds.
