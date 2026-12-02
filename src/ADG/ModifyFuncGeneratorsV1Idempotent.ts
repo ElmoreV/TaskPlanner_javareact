@@ -330,7 +330,7 @@ const duplicateTaskV1Pure = (
     subTaskIds: [...(task.subTaskIds ?? [])],
   }));
   // To keep, when selected A,B,C, the order the same when it is dropped
-  let orderedTaskIds = addTaskAfter ? [...taskIds].reverse() : [...taskIds];
+  const orderedTaskIds = addTaskAfter ? [...taskIds].reverse() : [...taskIds];
   orderedTaskIds.forEach((taskId) => {
     // target task could be in the dropped tasks list
     if (taskId === targetTaskId) {

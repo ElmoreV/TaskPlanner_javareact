@@ -13,7 +13,6 @@ import { useTaskFilter } from "../Filters/useTaskFilter";
 import TopicContainer from "../Topics/TopicContainer.tsx";
 import TaskContainer from "../Tasks/TaskContainer.tsx";
 import { createParentTaskPathLookupV1 } from "../ADG/FindItemsV1";
-import { convert_v1_to_v2 } from "../Converters/Migration_V1_V2/UpdateV1ToV2.ts";
 import { View } from "../Structure/View";
 
 const isTaskWithoutTopic = (task, allSubTaskIds) => {
