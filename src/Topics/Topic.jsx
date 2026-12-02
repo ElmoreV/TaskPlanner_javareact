@@ -36,6 +36,8 @@ const Topic = (props) => {
     moveTopicNextTo,
     duplicateTask,
     fancy,
+    hiddenTaskCount,
+    hiddenSubtagCount,
   } = props;
   // console.debug("Rendering Topic")
   const folded_symbol = ">";
@@ -290,6 +292,8 @@ const Topic = (props) => {
         }
         selectionCount={selectionCount}
         fancy={fancy}
+        hiddenTaskCount={hiddenTaskCount}
+        hiddenSubtagCount={hiddenSubtagCount}
       />
     </>
   );

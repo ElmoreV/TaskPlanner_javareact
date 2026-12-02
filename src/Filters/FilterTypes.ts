@@ -136,6 +136,8 @@ export interface FilterResult {
   selectableTags: readonly SelectableFilterTag[];
   isTaskVisible(task: Pick<FilterTask, "id">): boolean;
   isTagVisible(tag: Pick<FilterTag, "id">): boolean;
+  getHiddenTaskCount(tag: Pick<FilterTag, "id">): number;
+  getHiddenSubtagCount(tag: Pick<FilterTag, "id">): number;
 }
 
 export interface TaskFilterController extends FilterResult {

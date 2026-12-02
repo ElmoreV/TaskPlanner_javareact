@@ -119,6 +119,8 @@ const TaskList = (props) => {
             setAppData={setAppData}
             selectedTasks={selectedTasks}
             fancy={fancy}
+            hiddenTaskCount={taskFilter.getHiddenTaskCount(topic)}
+            hiddenSubtagCount={taskFilter.getHiddenSubtagCount(topic)}
           />
         </li>
         <ul key={topic.id + "_topics"}>

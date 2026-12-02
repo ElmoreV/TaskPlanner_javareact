@@ -18,7 +18,15 @@ import {
 import Topic from "./Topic.jsx";
 
 export default function TopicContainer(props) {
-  const { topic, appData, setAppData, selectedTasks, fancy } = props;
+  const {
+    topic,
+    appData,
+    setAppData,
+    selectedTasks,
+    fancy,
+    hiddenTaskCount,
+    hiddenSubtagCount,
+  } = props;
   const { topics, tasks } = appData;
   const setTasks = (newTasks) => {
     setAppData({ ...appData, tasks: newTasks });
@@ -47,6 +55,8 @@ export default function TopicContainer(props) {
       duplicateTask={getDuplicateTask(setTasks, tasks, topics)}
       deleteTopic={getDeleteTopic(setAppData, appData, topic.id)}
       fancy={fancy}
+      hiddenTaskCount={hiddenTaskCount}
+      hiddenSubtagCount={hiddenSubtagCount}
     />
   );
 }

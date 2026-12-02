@@ -20,10 +20,24 @@ const TopicContent = (props) => {
     handleMoveSelectionClick,
     selectionCount,
     fancy,
+    hiddenTaskCount = 0,
+    hiddenSubtagCount = 0,
   } = props;
   console.debug(`Rendering TopicContent ${name}`);
 
   const styles = fancy ? fancyStyles : simpleStyles;
+
+  const hiddenItemsStr =
+    " (" +
+    [
+      hiddenTaskCount > 0 &&
+        `${hiddenTaskCount} ${hiddenTaskCount === 1 ? "task" : "tasks"}`,
+      hiddenSubtagCount > 0 &&
+        `${hiddenSubtagCount} ${hiddenSubtagCount === 1 ? "subtag" : "subtags"}`,
+    ]
+      .filter(Boolean)
+      .join(", ") +
+    " hidden)";
 
   return (
     <div
@@ -43,6 +57,9 @@ const TopicContent = (props) => {
           />
         ) : (
           <span onDoubleClick={toggleEdit}>{name}</span>
+        )}
+        {(hiddenTaskCount > 0 || hiddenSubtagCount > 0) && (
+          <span>{hiddenItemsStr}</span>
         )}
       </div>
       <div className={styles.buttonList}>

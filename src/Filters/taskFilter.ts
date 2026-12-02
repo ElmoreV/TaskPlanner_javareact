@@ -183,13 +183,22 @@ export const filterTasks = (
   const tagSeeds = new Set<TagID>(
     tagVisibility === "withVisibleTasks" ? [] : matchedTagIds
   );
-  tasks
-    .filter((task) => displayTaskIds.has(task.id))
-    .forEach((task) => {
-      task.tagIds.forEach((id) => {
-        if (tagsById.has(id)) tagSeeds.add(id);
-      });
+
+  const hiddenTaskCountsByTagId = new Map<TagID, number>();
+  tasks.forEach((task) => {
+    const visible = displayTaskIds.has(task.id);
+    task.tagIds.forEach((tagId) => {
+      // check undefined tag
+      if (!tagsById.has(tagId)) return;
+
+      if (visible) tagSeeds.add(tagId);
+      else
+        hiddenTaskCountsByTagId.set(
+          tagId,
+          (hiddenTaskCountsByTagId.get(tagId) ?? 0) + 1
+        );
     });
+  });
 
   if (tagVisibility === "relevant" && settings.context.tags.includeSubtags)
     collectReachableIds(matchedTagIds, tagLinks.children).forEach((id) =>
@@ -198,10 +207,21 @@ export const filterTasks = (
   const resultTagIds = collectReachableIds(tagSeeds, tagLinks.parents);
   const displayTagIds =
     tagVisibility === "all" ? new Set<TagID>(tagsById.keys()) : resultTagIds;
+  // Count direct subtags - not subsubtags - that are hidden by the filters
+  const hiddenSubtagCountsByTagId = new Map<TagID, number>();
+  tagLinks.children.forEach((childIds, tagId) => {
+    const count = childIds.reduce(
+      (count, childId) => count + Number(!displayTagIds.has(childId)),
+      0
+    );
+    if (count > 0) hiddenSubtagCountsByTagId.set(tagId, count);
+  });
   return {
     selectableTags,
     isTaskVisible: (task) => displayTaskIds.has(task.id),
     isTagVisible: (tag) => displayTagIds.has(tag.id),
+    getHiddenTaskCount: (tag) => hiddenTaskCountsByTagId.get(tag.id) ?? 0,
+    getHiddenSubtagCount: (tag) => hiddenSubtagCountsByTagId.get(tag.id) ?? 0,
   };
 };
 
