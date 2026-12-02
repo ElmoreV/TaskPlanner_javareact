@@ -36,8 +36,7 @@ const TopicContent = (props) => {
         `${hiddenSubtagCount} ${hiddenSubtagCount === 1 ? "subtag" : "subtags"}`,
     ]
       .filter(Boolean)
-      .join(", ") +
-    " hidden";
+      .join(", ") + " hidden";
 
   return (
     <div

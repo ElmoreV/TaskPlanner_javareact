@@ -559,10 +559,12 @@ const FilterBar = ({
       {children && <div className="filter-actions">{children}</div>}
       <div className="filter-counts">
         <div>
-          {taskFilter.visibleTaskCount} of {taskFilter.totalTaskCount} tasks visible
+          {taskFilter.visibleTaskCount} of {taskFilter.totalTaskCount} tasks
+          visible
         </div>
         <div>
-          {taskFilter.visibleTagCount} of {taskFilter.totalTagCount} tags visible
+          {taskFilter.visibleTagCount} of {taskFilter.totalTagCount} tags
+          visible
         </div>
       </div>
     </div>

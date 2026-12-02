@@ -78,7 +78,9 @@ test.each([true, false])(
     render(view(makeData(), searchSettings(), fancy));
     expect(row("Work").getByTitle("1 task, 1 subtag hidden")).toBeVisible();
     expect(row("Other").getByTitle("1 task hidden")).toBeVisible();
-    const icon = row("Work").getByRole("img", { name: "Hidden tasks or subtags" });
+    const icon = row("Work").getByRole("img", {
+      name: "Hidden tasks or subtags",
+    });
     expect(icon).toHaveAttribute("src", "visibility_off.svg");
     expect(icon.closest("button")).toBeNull();
     expect(screen.queryByText(/1 task.*hidden/)).not.toBeInTheDocument();
