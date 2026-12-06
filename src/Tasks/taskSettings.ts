@@ -2,7 +2,6 @@ import { View } from "../Structure/View";
 
 type TaskFeature =
   | "fold"
-  | "complete"
   | "finishStatus"
   | "rename"
   | "delete"
@@ -26,7 +25,6 @@ export const TASK_CONFIG_BY_VIEW: Partial<Record<View, TaskViewConfig>> = {
   [View.VIEW_ALL_TASKS]: {
     features: [
       "fold",
-      "complete",
       "finishStatus",
       "rename",
       "delete",
@@ -42,6 +40,6 @@ export const TASK_CONFIG_BY_VIEW: Partial<Record<View, TaskViewConfig>> = {
     ],
   },
   [View.VIEW_TAG_ALL_TASKS]: {
-    features: ["fold", "tagEditing"],
+    features: ["finishStatus","fold", "tagEditing"],
   },
 };

@@ -122,14 +122,6 @@ const TaskContent = (props) => {
             </span>
           )}
         </div>
-        {/* Review the below */}
-        {tags !== undefined && (
-          <TaskTags
-            tags={tags}
-            selectableTags={selectableTags}
-            onTopicChange={onTopicChange}
-          />
-        )}
         {/* Note: we depend on this being nested inside the task for the normal draghandlers to not be called */}
         <div className={styles.buttonList}>
           {topicCount > 1 && <span>+{topicCount - 1} more</span>}
@@ -280,6 +272,14 @@ const TaskContent = (props) => {
                 style={{ display: "block", opacity: 0.6 }}
               />
             </button>
+          )}
+          {/* Review the below */}
+          {tags !== undefined && (
+            <TaskTags
+              tags={tags}
+              selectableTags={selectableTags}
+              onTopicChange={onTopicChange}
+            />
           )}
         </div>
       </div>

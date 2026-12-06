@@ -231,7 +231,7 @@ export default function TaskContainer(props) {
       addSubTask={features.includes("addSubtask") ? addNewSubtask : undefined}
       hasSubTasks={task.subTaskIds && task.subTaskIds.length > 0}
       completeTask={
-        features.includes("complete") ? completeTaskCallback : undefined
+        features.includes("finishStatus") ? completeTaskCallback : undefined
       }
       plan={features.includes("plan") ? planTaskCallback : undefined}
       unplan={features.includes("plan") ? unplanTaskCallback : undefined}
