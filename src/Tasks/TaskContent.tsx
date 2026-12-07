@@ -237,12 +237,15 @@ const TaskContent = (props) => {
             <select
               id="select_due_date"
               name="due_date"
+              onClick = {captureClick(()=>{})}
               onChange={onDueDateChange}
             >
               {currentDueDateStr && (
                 <option value="default">{currentDueDateStr}</option>
               )}
-              <option value="none">Due in:</option>
+              <option value="none" disabled={!currentDueDateStr}>
+                {currentDueDateStr ? "Remove deadline" : "Due in:"}
+              </option>
               <option value="2hrs">In 2 hours</option>
               <option value="8hrs">In 8 hours</option>
               <option value="1day">In 1 day</option>
