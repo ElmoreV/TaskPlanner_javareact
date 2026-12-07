@@ -4,7 +4,7 @@ const showTasksDueIn = <T extends { dueTime?: Date }>(
   now: Date,
   timeIntervalInSeconds: number
 ): T[] => {
-  const dueTime = new Date(now.getTime() + timeIntervalInSeconds);
+  const dueTime = new Date(now.getTime() + timeIntervalInSeconds*1000);
   return tasks.filter((task) => task.dueTime && task.dueTime < dueTime);
 };
 

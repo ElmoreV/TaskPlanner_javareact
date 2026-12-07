@@ -20,8 +20,11 @@ import {
   setTaskFinishStatusV2,
   setTaskDueTimeV2,
 } from "../Tasks/TaskModifyFuncGensV2";
-import { getFutureDate } from "../Timing";
-import { translateLastCompletedDatetime } from "../Tasks/TaskHelperFuncs";
+import { getFutureDate, isTaskDueIn, showTasksDueIn } from "../Timing";
+import {
+  translateLastCompletedDatetime,
+  translateTimeDifference,
+} from "../Tasks/TaskHelperFuncs";
 
 jest.mock("../ImportExport/LoadFile", () => ({ saveFile: jest.fn() }));
 
@@ -87,6 +90,71 @@ describe("task date properties", () => {
     const lastFinished = new Date("2026-12-07T12:31:56.789Z");
     expect(translateLastCompletedDatetime(lastFinished)).toBe("3 minutes ago");
     expect(lastFinished.toISOString()).toBe("2026-12-07T12:31:56.789Z");
+  });
+
+  test.each([
+    ["2026-12-07T12:31:56.789Z", "3 minutes ago"],
+    ["2026-12-07T12:37:56.789Z", "In 3 minutes"],
+  ])("deadline labels read %s without modifying it", (value, label) => {
+    const deadline = new Date(value);
+    expect(translateTimeDifference(deadline)).toBe(label);
+    expect(deadline.toISOString()).toBe(value);
+  });
+
+  // Run with TZ=Europe/Amsterdam to exercise both daylight-saving transitions.
+  test.each([
+    [
+      "spring",
+      "2026-03-29T00:30:00.789Z",
+      2 * 60 * 60,
+      "2026-03-29T02:30:00.789Z",
+      true,
+    ],
+    [
+      "autumn",
+      "2026-10-25T00:30:00.789Z",
+      60 * 60,
+      "2026-10-25T01:30:00.789Z",
+      false,
+    ],
+  ])(
+    "relative deadlines use elapsed seconds across the %s clock change without modifying now",
+    (_season, start, seconds, cutoff, includesNinetyMinutes) => {
+      const now = new Date(start);
+      jest.setSystemTime(now);
+      const deadline = new Date(now.getTime() + 90 * 60 * 1000);
+
+      expect(getFutureDate(seconds)).toEqual(new Date(cutoff));
+      expect(isTaskDueIn({ transitiveDueTime: deadline }, now, seconds)).toBe(
+        includesNinetyMinutes
+      );
+      expect(now.toISOString()).toBe(start);
+      // The filter passes a temporary timestamp; the exact cutoff is excluded.
+      expect(
+        isTaskDueIn(
+          { transitiveDueTime: new Date(cutoff).getTime() },
+          now,
+          seconds
+        )
+      ).toBe(false);
+      expect(now.toISOString()).toBe(start);
+    }
+  );
+
+  test("due-task lists use seconds and preserve the strict cutoff and supplied dates", () => {
+    const now = new Date(iso);
+    const tasks = [
+      { id: 1, dueTime: new Date("2026-12-07T12:33:56.789Z") },
+      { id: 2, dueTime: new Date("2026-12-07T12:49:56.789Z") },
+      { id: 3, dueTime: new Date("2026-12-07T13:04:56.789Z") },
+      { id: 4, dueTime: new Date("2026-12-07T13:05:56.789Z") },
+      { id: 5 },
+    ];
+    const before = tasks.map((task) => task.dueTime?.getTime());
+
+    expect(showTasksDueIn(tasks, now, 30 * 60)).toEqual([tasks[0], tasks[1]]);
+    expect(now.toISOString()).toBe(iso);
+    expect(tasks.map((task) => task.dueTime?.getTime())).toEqual(before);
   });
 
   test.each([
