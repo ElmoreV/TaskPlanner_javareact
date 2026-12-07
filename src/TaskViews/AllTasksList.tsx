@@ -64,8 +64,10 @@ const AllTasksList = ({
 
   // Prepare task display data
   // Needed for performance
-  const tasksById = new Map<TaskID, V1_Task>(
-    tasks.map((task) => [task.id as TaskID, task])
+  const tasksById = useMemo(
+    () =>
+      new Map<TaskID, V1_Task>(tasks.map((task) => [task.id as TaskID, task])),
+    [tasks]
   );
   // Needs a better name
   const selectableTags = useMemo(() => getSelectableTags(topics), [topics]);

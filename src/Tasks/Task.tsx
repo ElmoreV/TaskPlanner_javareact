@@ -300,7 +300,7 @@ const Task = (props) => {
     class_str = "taskIncompleteParent";
   }
 
-  let selectStyle = selected ? SELECTED_STYLE : UNSELECTED_STYLE;
+  const selectStyle = selected ? SELECTED_STYLE : UNSELECTED_STYLE;
   let dueTimeStr: string | undefined = undefined;
   if (currentDueTime) {
     dueTimeStr = translateTimeDifference(currentDueTime);

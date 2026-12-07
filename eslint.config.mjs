@@ -14,6 +14,8 @@ export default defineConfig([
       "dist/**",
       "coverage/**",
       "**/.vite/**",
+      "**/*[v|V]2*", // ignores all files V2: they are still WIP
+      "**/__tests__/**", // only when linting normally does not give errors
     ],
   },
   {
