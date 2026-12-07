@@ -1,6 +1,6 @@
 import React from "react";
 import { createEvent, fireEvent, render, screen } from "@testing-library/react";
-import { getTaskMoveSourcesV1 } from "../Tasks/TaskMoveSourcesV1";
+import { getSourceInfoFromDraggedTasks } from "../Tasks/TaskHelperFuncs";
 import Task from "../Tasks/Task.tsx";
 
 const transfer = (topicId, superTaskId, taskId = "2") => ({
@@ -73,14 +73,10 @@ test.each([
     expected: [[2], [10], [1]],
   },
   {
-    name: "does not equate malformed source IDs that become NaN",
+    name: "normalizes malformed source IDs to missing metadata",
     selection: [{ taskId: 2, topicId: "invalid", superTaskId: null }],
     data: transfer("invalid", "null"),
-    expected: [
-      [2, 2],
-      [NaN, NaN],
-      [undefined, undefined],
-    ],
+    expected: [[2], [undefined], [undefined]],
   },
   {
     name: "forwards selected task IDs without converting or equating strings",
@@ -94,7 +90,9 @@ test.each([
   },
 ])("$name", ({ selection, data, expected }) => {
   const [taskIds, sourceTopicIds, sourceSuperTaskIds] = expected;
-  expect(getTaskMoveSourcesV1(data, freezeSelection(selection))).toEqual({
+  expect(
+    getSourceInfoFromDraggedTasks(data, freezeSelection(selection))
+  ).toEqual({
     taskIds,
     sourceTopicIds,
     sourceSuperTaskIds,
@@ -108,7 +106,7 @@ test.each(["", "null", "undefined", null, undefined])(
       { taskId: 2, topicId: missing, superTaskId: missing },
     ]);
     expect(
-      getTaskMoveSourcesV1(transfer("null", "undefined"), selection)
+      getSourceInfoFromDraggedTasks(transfer("null", "undefined"), selection)
     ).toEqual({
       taskIds: [2],
       sourceTopicIds: [undefined],
@@ -121,7 +119,10 @@ test.each([{ selection: undefined }, { selection: null }, { selection: [] }])(
   "uses the dragged source when selection is $selection",
   ({ selection }) => {
     expect(
-      getTaskMoveSourcesV1(transfer("10", ""), freezeSelection(selection))
+      getSourceInfoFromDraggedTasks(
+        transfer("10", ""),
+        freezeSelection(selection)
+      )
     ).toEqual({
       taskIds: [2],
       sourceTopicIds: [10],

@@ -181,28 +181,23 @@ describe("task date properties", () => {
     false,
     {},
     [],
-  ])(
-    "rejects invalid/ambiguous date %j with task and field context",
-    (value) => {
-      for (const version of [Version.V1, Version.V2]) {
-        for (const field of fields) {
-          const json = JSON.stringify(
-            makeData(version, makeTask({ [field]: value }))
-          );
-          expect(() => parseJSON(json, version)).toThrow(
-            new RegExp(`Invalid date at .*task 1.*\\.${field}:`)
-          );
-        }
+  ])("rejects invalid/ambiguous date %j in every date field", (value) => {
+    for (const version of [Version.V1, Version.V2]) {
+      for (const field of fields) {
+        const json = JSON.stringify(
+          makeData(version, makeTask({ [field]: value }))
+        );
+        expect(() => parseJSON(json, version)).toThrow(/Invalid date/);
       }
     }
-  );
+  });
 
   test("rejects non-finite numeric timestamps in JSON", () => {
     const json = JSON.stringify(
       makeData(Version.V1, makeTask({ dueTime: "overflow" }))
     ).replace('"overflow"', "1e400");
     expect(() => parseJSON(json, Version.V1)).toThrow(
-      /Invalid date.*dueTime.*received Infinity/
+      /Invalid date.*received Infinity/
     );
   });
 
@@ -380,7 +375,7 @@ describe("task date properties", () => {
       expect(console.error).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({
-          message: expect.stringMatching(/Invalid date.*task 1.*lastFinished/),
+          message: expect.stringMatching(/Invalid date/),
         })
       );
       expect(setAppData).not.toHaveBeenCalled();

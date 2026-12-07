@@ -478,9 +478,9 @@ test("inherited tags include all supertasks, precede direct tags and avoid dupli
     "Werk",
     "Grappig",
   ]);
-  expect(chips()[0]).toHaveClass("inherited");
-  expect(chips()[1]).toHaveClass("inherited");
-  expect(chips()[2]).not.toHaveClass("inherited");
+  expect(chips()[0]).toHaveClass("inheritedChip");
+  expect(chips()[1]).toHaveClass("inheritedChip");
+  expect(chips()[2]).not.toHaveClass("inheritedChip");
   fireEvent.click(
     screen.getByRole("checkbox", { name: "Show full tag paths" })
   );
@@ -514,25 +514,25 @@ test("the picker edits only direct assignments while inherited tags stay visible
     name: "Grappig Grappig",
   });
   expect(assigned).toBeChecked();
-  expect(within(child).getByTitle("Grappig")).not.toHaveClass("inherited");
+  expect(within(child).getByTitle("Grappig")).not.toHaveClass("inheritedChip");
 
   fireEvent.click(assigned);
   expect(assigned).not.toBeChecked();
-  expect(within(child).getByTitle("Grappig")).toHaveClass("inherited");
+  expect(within(child).getByTitle("Grappig")).toHaveClass("inheritedChip");
   expect(
     within(child).queryByTitle("Grappig").querySelector("button")
   ).toBeNull();
   expect(within(topRows()[0]).getByTitle("Grappig")).not.toHaveClass(
-    "inherited"
+    "inheritedChip"
   );
   fireEvent.click(assigned);
   expect(assigned).toBeChecked();
   expect(within(child).getAllByTitle("Grappig")).toHaveLength(1);
-  expect(within(child).getByTitle("Grappig")).not.toHaveClass("inherited");
+  expect(within(child).getByTitle("Grappig")).not.toHaveClass("inheritedChip");
 });
 
 test.each([true, false])(
-  "task rows only expose folding and tagging actions (fancy=%s)",
+  "task rows expose finishing, folding and tagging actions (fancy=%s)",
   (fancy) => {
     const { container } = render(<Harness fancy={fancy} />);
     const taskRows = screen
@@ -540,7 +540,11 @@ test.each([true, false])(
       .querySelector("ul");
     const buttons = within(taskRows).getAllByRole("button");
     expect(
-      buttons.every((button) => ["v", ">", "+Tag"].includes(button.textContent))
+      buttons.every((button) =>
+        ["v", ">", "+Tag", "Complete", "Decomplete", "▼"].includes(
+          button.textContent
+        )
+      )
     ).toBe(true);
     expect(container.querySelector('[draggable="true"]')).toBeNull();
     expect(screen.queryByText("+ Duplicate +")).not.toBeInTheDocument();
@@ -698,7 +702,8 @@ test("the view selects actions independently of the app data updater", () => {
   );
   expect(
     screen.queryByRole("button", { name: "Complete", exact: true })
-  ).toBeNull();
+  ).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Add subtask" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "v", exact: true }));
 
   const previous = { tasks: [task], topics: [] };

@@ -156,6 +156,7 @@ it("generateTask_should_work", () => {
     repeated: false,
     scheduled: false,
     weekOrderIndex: 0,
+    unfolded: false,
   };
   //Act
   const newTask = generateEmptyTask(newTasks);
