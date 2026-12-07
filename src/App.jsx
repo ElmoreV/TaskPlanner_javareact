@@ -20,7 +20,6 @@ import {
   initialTagTasks,
 } from "./InitialState_V2.ts";
 import { Version } from "./Structure/Versions.ts";
-import { TestDraggedItem, TestHoverOverItem } from "./TestItem.jsx";
 import { View } from "./Structure/View";
 
 // 1. Go through all tasks and search if their .supertasks list contains [task.id] N*E(M) , E(M) is avg of supertasks per task
@@ -80,28 +79,6 @@ function App() {
     );
     const { topicsV1, tasksV1 } = res2;
     setAppData({ topics: topicsV1, tasks: tasksV1 });
-  };
-
-  const onLogStatistics = () => {
-    const countTopics = (topics) =>
-      topics.reduce(
-        (count, topic) => count + 1 + countTopics(topic.subtopics),
-        0
-      );
-    console.log(
-      JSON.stringify(
-        {
-          tasks: appData.tasks.length,
-          topics: countTopics(appData.topics),
-          taskTopicAssignments: appData.tasks.reduce(
-            (count, task) => count + task.topics.length,
-            0
-          ),
-        },
-        null,
-        2
-      )
-    );
   };
 
   const onDarkModeChange = () => {
@@ -214,10 +191,7 @@ function App() {
           Debug Mode
         </label>
         <button onClick={onTest2}>Test2</button>
-        <button onClick={onLogStatistics}>Log statistics</button>
       </div>
-      <TestDraggedItem />
-      <TestHoverOverItem />
     </Theme>
   );
 }
