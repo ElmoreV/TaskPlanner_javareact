@@ -40,6 +40,6 @@ export const TASK_CONFIG_BY_VIEW: Partial<Record<View, TaskViewConfig>> = {
     ],
   },
   [View.VIEW_TAG_ALL_TASKS]: {
-    features: ["finishStatus","fold", "tagEditing"],
+    features: ["finishStatus", "fold", "tagEditing"],
   },
 };
