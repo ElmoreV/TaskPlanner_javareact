@@ -14,6 +14,16 @@ Please do not use aria-xx or add many small tooltips or extra text underneath al
 
 - Explain refactor proposals through each caller's available inputs and required
   outputs, using a comparison table and concrete code examples where useful.
+- Prefer straightforward code for small, fixed operations. Introduce helpers
+  when they clarify a distinct responsibility or provide useful reuse; avoid
+  abstraction and parameter plumbing that make simple assignments harder to read.
+- Normalize external values at the loading boundary, then consume their declared
+  runtime types directly. Avoid redundant Date construction when merely reading
+  a timestamp; use getTime() for timestamp arithmetic and instant comparisons.
+  JSON.stringify already serializes valid Date objects as ISO strings.
+- Prefer extensionless relative imports where supported by the project tooling
+  rather than adding compiler flags to accommodate TypeScript file extensions.
+  Discuss new compiler configuration options with the user before adding them.
 - Keep README.md focused on installation, building and information that helps a
   person choose the taskplanner. Put implementation and review notes here.
 - When adding third-party icons, fonts or other assets, update CREDITS.md with
@@ -354,38 +364,32 @@ group component. Planned retains its existing membership, ordering and folding.
 
 ### Verification
 
-The root tsconfig.json supports the app build without enabling strict checks
-for legacy imports. Keep strict mode opt-in in src/Filters/tsconfig.json, which
-extends the root config. Do not make the root extend the strict config again:
-normal git stash leaves untracked configs in place, so strict checks would
-affect committed legacy Timing.ts after its pending type annotations are stashed.
-Keep the existing filter entry scope; adding all legacy source files to this
-check also includes unfinished prototypes and mixed JavaScript/TypeScript.
+- Run only tests that are absolutely necessary for the requested change. Choose
+  the smallest relevant existing test file or named cases; do not automatically
+  run neighboring suites or repeat passing checks without a specific reason.
+- Ask the user before running a full test suite and wait for explicit approval.
+  This also applies to aggregate commands such as `bun run check`, which include
+  the full Jest suite. Explain what the broader run needs to establish.
+- Prefer a few representative and boundary cases over exhaustive generated
+  inputs, baseline checkouts or custom test-runner machinery for routine reviews.
+  Documentation-only edits do not require application tests.
+- For focused Jest checks, use serial execution and disable watch mode:
 
-Run the strict filter and V1 operation type checks:
+      CI=true bun run test --watchAll=false --runInBand --runTestsByPath <relevant-test-file>
 
-    bun run typecheck:strict
-
-Run the complete lint, root type check, strict type check and Jest check:
-
-    CI=true bun run check --runInBand
-
-Jest's default parallel-worker run stalled under Bun in this environment;
-use serial Jest execution for agent verification here. Bun forwards
-`--runInBand` to the final test command in the check script. This command does
-not include the production build; run `bun run build` separately when required.
-
-The instance-removal work passed build, lint, type checks and its behavior tests.
-The full Jest run still failed generateTask_should_work in
-src/__tests__/testElementaryTaskManipulation.js: its expected task omits the
-generator's unfolded=false field. This unrelated failure was left unchanged;
-recheck it before reporting a successful complete check.
-
-Run the focused engine, bar and view suites:
-
-    CI=true bun run test --watchAll=false --runInBand --runTestsByPath src/__tests__/TagHelpers.test.js src/__tests__/taskFilter.test.js src/__tests__/FilterBar.test.js src/__tests__/AllTasksList.test.js src/__tests__/TaskGraphView.test.js src/__tests__/taskGraphLayout.test.js
-
-Use the current package scripts and test locations when tooling changes.
+  Add `--testNamePattern` when only specific cases are relevant. Inspect current
+  package scripts and test locations before choosing commands.
+- When error wording intentionally changes, distinguish obsolete message
+  assertions from behavior failures. Verify rejection and state preservation
+  without requiring diagnostic formatting that is not part of the agreed contract.
+- Keep strict mode opt-in and preserve the existing configuration boundaries.
+  Do not broaden compiler scope or strictness as an unrelated side effect.
+  Inspect tsconfig entry points and imported dependencies before claiming a
+  changed file is covered; passing type checks do not imply whole-project coverage.
+  The available checks are `bun run typecheck` and `bun run typecheck:strict`;
+  choose those relevant to the change and report material coverage limits.
+- Report checks actually performed, their results and deliberate omissions.
+  Keep unrelated fixes and environment maintenance outside a scoped review.
 
 ### Readable controls
 
