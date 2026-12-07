@@ -5,6 +5,23 @@ import { TagTasksMap, Task, TaskMap } from "../Structure/V2_types.ts";
 import { FinishedState } from "../Structure/TaskInterfaces.tsx";
 import { getFreeTaskIdV2 } from "../Tags/TagHelperV2.ts";
 
+// I have the feeling that there are a couple of atomic tasks:
+// 1. Add a task
+// 2. Delete a task (and it's connections to other tasks and tags)
+// 3. Add a tag
+// 4. Delete a tag (and it's connections to other tasks and tags)
+// 5. Link a task and a tag (task inside tag or tag inside task)
+// 6. Remove a link between task and tag
+// 7. Link two tasks (one is parent, one is child)
+// 8. Remove a link between tasks
+// 9. Link two tags (one is parent, one is child).
+// 10. Remove a link between two tags
+
+// We can make more complex operations on top of this:
+// Add a subtag = 5 + 7
+// Add a subtask = 1 + 6
+// Move a task from tag-to-tag = 10 + 9
+
 const generateEmptyTaskV2 = (tasks: TaskMap) => {
   const newId = getFreeTaskIdV2(tasks);
   console.debug(`Generate empty task ${newId}`);
