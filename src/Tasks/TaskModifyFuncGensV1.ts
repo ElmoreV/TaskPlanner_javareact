@@ -1,4 +1,5 @@
-import { FinishedState } from "../Structure/TaskInterfaces.tsx";
+import { FinishedState } from "../Structure/TaskInterfaces";
+import { V1_Task } from "../Structure/V1_types";
 
 const getScheduleTaskV1 = (setTasks, tasks, id) => {
   const scheduleTask = () => {
@@ -31,14 +32,14 @@ const getToggleRepeatTaskV1 = (setTasks, tasks, id) => {
 };
 
 // For v1 data
-const getCompleteTaskV1 = (setTasks, tasks, id) => {
+const getCompleteTaskV1 = (setTasks, tasks: V1_Task[], id) => {
   const completeTask = () => {
     const newTasks = [...tasks];
     const task_to_change = newTasks.find((task) => task.id === id);
     task_to_change.completed = !task_to_change.completed;
     if (task_to_change.completed) {
       task_to_change.finishStatus = FinishedState.Completed;
-      task_to_change.lastFinished = new Date().toISOString();
+      task_to_change.lastFinished = new Date();
     } else {
       task_to_change.finishStatus = FinishedState.NotFinished;
     }
@@ -47,13 +48,13 @@ const getCompleteTaskV1 = (setTasks, tasks, id) => {
   return completeTask;
 };
 
-const getSetTaskFinishStatusV1 = (setTasks, tasks, id) => {
+const getSetTaskFinishStatusV1 = (setTasks, tasks: V1_Task[], id) => {
   const setTaskFinishStatus = (status) => {
     const newTasks = [...tasks];
     const task_to_change = newTasks.find((task) => task.id === id);
     task_to_change.finishStatus = status;
     if (status !== FinishedState.NotFinished) {
-      task_to_change.lastFinished = new Date().toISOString();
+      task_to_change.lastFinished = new Date();
     }
     setTasks(newTasks);
   };
@@ -125,8 +126,8 @@ const getSetTaskNameFuncV1 = (setTasks, tasks, id) => {
   return setTaskName;
 };
 
-const getSetTaskDueTimeV1 = (setTasks, tasks, id: number) => {
-  const setTaskDueTime = (dueTime: Date) => {
+const getSetTaskDueTimeV1 = (setTasks, tasks: V1_Task[], id: number) => {
+  const setTaskDueTime = (dueTime: Date | undefined) => {
     const newTasks = [...tasks];
     const taskToChange = newTasks.find((task) => task.id === id);
     taskToChange.dueTime = dueTime;

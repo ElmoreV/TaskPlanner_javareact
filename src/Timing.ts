@@ -52,10 +52,10 @@ const convertDueDateNameToSeconds = (
   }
 };
 
-const getFutureDate = (seconds: number): number => {
+const getFutureDate = (seconds: number): Date => {
   const now = new Date();
-  const dueTime = now.setSeconds(now.getSeconds() + seconds);
-  return dueTime;
+  now.setSeconds(now.getSeconds() + seconds);
+  return now;
 };
 
 export {

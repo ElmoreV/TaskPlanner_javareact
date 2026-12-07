@@ -1,5 +1,6 @@
-import { FinishedState } from "../TaskInterfaces.tsx";
+import { FinishedState } from "../TaskInterfaces";
 import { V1_Task, V1_Topic } from "../V1_types";
+import { datesEqual } from "../Comparison";
 
 export const compareV1 = (
   tasksA: V1_Task[],
@@ -182,7 +183,7 @@ export const compareV1 = (
       );
       areEqual = false;
     }
-    if (refTask.dueTime !== reviewTask.dueTime) {
+    if (!datesEqual(refTask.dueTime, reviewTask.dueTime)) {
       console.log(
         "Task dueTime are different: " +
           refTask.dueTime +
@@ -192,7 +193,7 @@ export const compareV1 = (
       areEqual = false;
     }
     // Compare preserved legacy values; effective deadlines are not written back.
-    if (refTask.transitiveDueTime !== reviewTask.transitiveDueTime) {
+    if (!datesEqual(refTask.transitiveDueTime, reviewTask.transitiveDueTime)) {
       console.log(
         "Task transitiveDueTime are different: " +
           refTask.transitiveDueTime +
@@ -201,7 +202,7 @@ export const compareV1 = (
       );
       areEqual = false;
     }
-    if (refTask.lastFinished !== reviewTask.lastFinished) {
+    if (!datesEqual(refTask.lastFinished, reviewTask.lastFinished)) {
       console.log(
         "Task lastFinished are different: " +
           refTask.lastFinished +

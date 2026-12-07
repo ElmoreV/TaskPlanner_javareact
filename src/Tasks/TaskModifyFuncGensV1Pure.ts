@@ -1,5 +1,5 @@
-import { V1_Task } from "../Structure/V1_types.ts";
-import { FinishedState } from "../Structure/TaskInterfaces.tsx";
+import { V1_Task } from "../Structure/V1_types";
+import { FinishedState } from "../Structure/TaskInterfaces";
 
 const scheduleTaskV1Semipure = (tasks: V1_Task[], id: number) => {
   return tasks.map((task) => {
@@ -47,7 +47,7 @@ const toggleRepeatTaskV1Semipure = (tasks: V1_Task[], id: number) => {
   });
 };
 
-const completeTaskV1Semipure = (tasks: V1_Task[], id: number) => {
+const completeTaskV1Semipure = (tasks: V1_Task[], id: number): V1_Task[] => {
   return tasks.map((task) => {
     if (task.id === id) {
       if (task.completed) {
@@ -61,7 +61,7 @@ const completeTaskV1Semipure = (tasks: V1_Task[], id: number) => {
           ...task,
           completed: !task.completed,
           finishStatus: FinishedState.Completed,
-          lastFinished: new Date().toISOString(),
+          lastFinished: new Date(),
         };
       }
     }
@@ -73,14 +73,14 @@ const setTaskFinishStatusV1Semipure = (
   tasks: V1_Task[],
   id: number,
   status: FinishedState
-) => {
+): V1_Task[] => {
   return tasks.map((task) => {
     if (task.id === id) {
       if (status !== FinishedState.NotFinished) {
         return {
           ...task,
           finishStatus: status,
-          lastFinished: new Date().toISOString(),
+          lastFinished: new Date(),
         };
       } else {
         return {
@@ -157,7 +157,7 @@ const setTaskNameV1Semipure = (
 const setTaskDueTimeV1Semipure = (
   tasks: V1_Task[],
   id: number,
-  dueTime: Date
+  dueTime: Date | undefined
 ) => {
   return tasks.map((task) => {
     if (task.id === id) {

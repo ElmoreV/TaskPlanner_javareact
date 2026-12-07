@@ -1,10 +1,9 @@
 import type { SelectedCategoryTask } from "../Structure/TaskInterfaces";
 
-const translateLastCompletedDatetime = (lastCompletionDatetime) => {
-  const now = new Date();
-  const lastFinished = new Date(lastCompletionDatetime);
-
-  const timeDeltaInSeconds = Math.floor((now - lastFinished) / 1000);
+const translateLastCompletedDatetime = (lastCompletionDatetime: Date) => {
+  const timeDeltaInSeconds = Math.floor(
+    (Date.now() - lastCompletionDatetime.getTime()) / 1000
+  );
   const minutes = Math.floor(timeDeltaInSeconds / 60);
   const hours = Math.floor(timeDeltaInSeconds / 3600);
   const days = Math.floor(timeDeltaInSeconds / 86400);

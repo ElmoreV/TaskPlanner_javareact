@@ -274,10 +274,12 @@ const Task = (props) => {
   const onDueDateChange = (event) => {
     const dueDateName = event.target.value;
     console.log("Setting due date");
-    if (dueDateName === "noChange") {
+    if (dueDateName === "default") {
       return;
     }
-    setDueTime(id, getFutureDate(convertDueDateNameToSeconds(dueDateName)));
+
+    const seconds = convertDueDateNameToSeconds(dueDateName);
+    setDueTime(id, seconds ? getFutureDate(seconds) : undefined);
   };
 
   let class_str = "task";

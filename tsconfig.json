@@ -11,5 +11,12 @@
     "esModuleInterop": true,
     "types": ["react", "react-dom", "vite/client"]
   },
-  "include": ["src/Filters/*.ts", "src/Filters/*.tsx"]
+  "include": [
+    "src/Filters/*.ts",
+    "src/Filters/*.tsx",
+    "src/Tasks/TaskModifyFuncGensV1.ts",
+    "src/Tasks/TaskModifyFuncGensV1Pure.ts",
+    "src/Tasks/TaskModifyFuncGensV2.ts",
+    "src/Structure/Comparison/compareV1.ts"
+  ]
 }

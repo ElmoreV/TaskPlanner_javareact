@@ -1,5 +1,5 @@
-import { TaskMap } from "../Structure/V2_types.ts";
-import { FinishedState } from "../Structure/TaskInterfaces.tsx";
+import { TaskMap } from "../Structure/V2_types";
+import { FinishedState } from "../Structure/TaskInterfaces";
 
 // All functions below are idempotent
 // e.g. the original function like
@@ -58,7 +58,7 @@ const setTaskFinishStatusV2 = (
       finishStatus: status,
       lastFinished:
         status !== FinishedState.NotFinished
-          ? new Date().toISOString()
+          ? new Date()
           : taskMap[id].lastFinished,
     },
   };
@@ -89,7 +89,7 @@ const setTaskNameV2 = (
 const setTaskDueTimeV2 = (
   taskMap: TaskMap,
   id: number,
-  dueTime: Date
+  dueTime: Date | undefined
 ): TaskMap => {
   return {
     ...taskMap,
