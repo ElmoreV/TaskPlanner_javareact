@@ -29,9 +29,10 @@ const translateLastCompletedDatetime = (lastCompletionDatetime: Date) => {
   return timeDeltaString;
 };
 
-const translateTimeDifference = (dateTimeToCompare) => {
+const translateTimeDifference = (dateTimeToCompare: Date) => {
   const now = new Date();
   const compareTime = new Date(dateTimeToCompare);
+  // TODO: this gives a ts error
   let timeDeltaInSeconds = Math.floor((now - compareTime) / 1000);
   console.log(timeDeltaInSeconds);
   let minutes = Math.floor(timeDeltaInSeconds / 60);

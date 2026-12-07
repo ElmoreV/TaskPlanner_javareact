@@ -533,10 +533,10 @@ test("task context can include unchecked statuses and supplies actual tag assign
 test("deadline conditions use current descendant deadlines, include overdue work and preserve the strict cutoff", () => {
   const now = new Date("2026-11-10T12:00:00Z");
   const tasks = [
-    task(1, { subTaskIds: [2], transitiveDueTime: "2099-01-01" }),
-    task(2, { dueTime: "2026-11-10T12:15:00Z" }),
-    task(3, { dueTime: "2026-11-09" }),
-    task(4, { dueTime: "2026-11-10T12:30:00Z" }),
+    task(1, { subTaskIds: [2], transitiveDueTime: new Date("2099-01-01") }),
+    task(2, { dueTime: new Date("2026-11-10T12:15:00Z") }),
+    task(3, { dueTime: new Date("2026-11-09") }),
+    task(4, { dueTime: new Date("2026-11-10T12:30:00Z") }),
     task(5),
     task(6, { dueTime: new Date("2026-11-11") }),
   ];
@@ -560,12 +560,12 @@ test("deadline conditions use current descendant deadlines, include overdue work
 
 test("shared multi-level deadlines include completed and hidden subtasks without mutating input", () => {
   const tasks = [
-    task(4, { dueTime: "2026-11-10T12:15:00Z", finishStatus: 1 }),
+    task(4, { dueTime: new Date("2026-11-10T12:15:00Z"), finishStatus: 1 }),
     task(2, { name: "Parent B", subTaskIds: [3], unfolded: false }),
     task(3, { subTaskIds: [4], finishStatus: 1, unfolded: false }),
     task(1, {
       name: "Parent A",
-      dueTime: "2026-11-10T14:00:00Z",
+      dueTime: new Date("2026-11-10T14:00:00Z"),
       subTaskIds: [3, 99, 3],
       unfolded: false,
     }),
@@ -594,17 +594,10 @@ test("shared multi-level deadlines include completed and hidden subtasks without
 
 test.each([
   ["Date", new Date("2026-11-10T12:15:00Z"), true],
-  ["ISO string", "2026-11-10T12:15:00Z", true],
-  ["milliseconds", Date.parse("2026-11-10T12:15:00Z"), true],
-  ["epoch", 0, true],
+  ["epoch", new Date(0), true],
   ["undefined", undefined, false],
-  ["null", null, false],
   ["invalid Date", new Date(NaN), false],
-  ["invalid string", "not a date", false],
-  ["NaN", NaN, false],
-  ["Infinity", Infinity, false],
-  ["out-of-range number", 9e15, false],
-])("deadline normalization handles %s", (_label, dueTime, valid) => {
+])("deadline comparisons handle %s", (_label, dueTime, valid) => {
   const tasks = [task(1, { subTaskIds: [2], dueTime }), task(2)];
   const now = new Date("2026-11-10T12:00:00Z");
   expect(
@@ -633,11 +626,11 @@ test.each([
   ).toEqual(valid ? [2] : [1, 2]);
 });
 
-test("invalid and null deadlines do not hide a valid descendant deadline", () => {
+test("invalid and missing deadlines do not hide a valid descendant deadline", () => {
   const tasks = [
     task(1, { dueTime: new Date(NaN), subTaskIds: [2] }),
-    task(2, { dueTime: null, subTaskIds: [3] }),
-    task(3, { dueTime: "2026-11-10T12:15:00Z" }),
+    task(2, { subTaskIds: [3] }),
+    task(3, { dueTime: new Date("2026-11-10T12:15:00Z") }),
   ];
   expect(
     ids(
@@ -655,14 +648,16 @@ test("invalid and null deadlines do not hide a valid descendant deadline", () =>
 
 test("deadline and relationship edits replace previous effective results", () => {
   const tasks = [
-    task(1, { subTaskIds: [2], transitiveDueTime: "2099-01-01" }),
-    task(2, { dueTime: "2026-11-10T14:00:00Z" }),
+    task(1, { subTaskIds: [2], transitiveDueTime: new Date("2099-01-01") }),
+    task(2, { dueTime: new Date("2026-11-10T14:00:00Z") }),
   ];
   const query = { tasks: { deadline: { kind: "within", interval: "30min" } } };
   const now = new Date("2026-11-10T12:00:00Z");
   expect(ids(apply(tasks, query, [], now))).toEqual([]);
   const edited = tasks.map((record) =>
-    record.id === 2 ? { ...record, dueTime: "2026-11-10T12:15:00Z" } : record
+    record.id === 2
+      ? { ...record, dueTime: new Date("2026-11-10T12:15:00Z") }
+      : record
   );
   expect(ids(apply(edited, query, [], now))).toEqual([1, 2]);
   const disconnected = edited.map((record) =>
@@ -682,7 +677,7 @@ test("deadline and relationship edits replace previous effective results", () =>
       )
     )
   ).toEqual([1]);
-  expect(tasks[0].transitiveDueTime).toBe("2099-01-01");
+  expect(tasks[0].transitiveDueTime).toEqual(new Date("2099-01-01"));
 });
 
 test.each([[2], [1]])(
@@ -721,7 +716,11 @@ test.each([
 
 test("non-deadline traversal handles cycles and missing IDs without changing frozen inputs", () => {
   const tasks = [
-    task(1, { subTaskIds: [2, 99], topics: [10, 999], dueTime: "2026-11-01" }),
+    task(1, {
+      subTaskIds: [2, 99],
+      topics: [10, 999],
+      dueTime: new Date("2026-11-01"),
+    }),
     task(2, { subTaskIds: [1] }),
   ];
   const tags = [tag(10, "Cycle")];
@@ -752,7 +751,11 @@ test("non-deadline traversal handles cycles and missing IDs without changing fro
 test("V1 and V2 adapters produce equivalent visibility and selectable tag paths", () => {
   const tasks = [
     task(1, { topics: [10], subTaskIds: [2], thisWeek: true, finishStatus: 1 }),
-    task(2, { topics: [11], repeated: true, dueTime: "2026-11-01" }),
+    task(2, {
+      topics: [11],
+      repeated: true,
+      dueTime: new Date("2026-11-01"),
+    }),
   ];
   const v1 = adaptV1FilterData({ tasks, topics: tagTree });
   const v2 = adaptV2FilterData({

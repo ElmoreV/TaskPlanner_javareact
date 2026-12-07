@@ -13,7 +13,7 @@ export interface FilterTask {
   planned: boolean;
   repeated: boolean;
   scheduled: boolean;
-  dueTime?: Date | string | number | null;
+  dueTime?: Date;
 }
 
 export interface FilterTag {

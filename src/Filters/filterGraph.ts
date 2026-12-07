@@ -154,13 +154,9 @@ export const getTransitiveDueTimes = (
   // - set to Infinity if weird
   // - marks tasks without subtasks for starting propagation.
   for (const [id, task] of tasksById) {
-    // Parse strings/numbers as dates; null and undefined mean no deadline.
+    // Imported deadlines are already Dates; undefined means no deadline.
     const timestamp =
-      task.dueTime == null
-        ? Infinity
-        : task.dueTime instanceof Date
-          ? task.dueTime.getTime()
-          : new Date(task.dueTime).getTime();
+      task.dueTime === undefined ? Infinity : task.dueTime.getTime();
     // Ignore invalid dates; Infinity means no valid deadline was found.
     dueTimes.set(id, Number.isFinite(timestamp) ? timestamp : Infinity);
     // Graph links omit missing task references.

@@ -7,7 +7,10 @@ export function arraysEqual(arr1, arr2) {
   return sorted1.every((value, index) => value === sorted2[index]);
 }
 
-export function datesEqual(d1, d2) {
+export function datesEqual(
+  d1: Date | undefined,
+  d2: Date | undefined
+): boolean {
   if (d1 === d2) return true;
   if (!d1 || !d2) return false;
   return new Date(d1).getTime() === new Date(d2).getTime();
