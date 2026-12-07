@@ -1,11 +1,11 @@
 // Shows tasks that are due in the next timeIntervalInSeconds
-const showTasksDueIn = <T extends { dueTime?: Date | number }>(
+const showTasksDueIn = <T extends { dueTime?: Date }>(
   tasks: T[],
   now: Date,
   timeIntervalInSeconds: number
 ): T[] => {
-  const dueTime = now.setSeconds(now.getSeconds() + timeIntervalInSeconds);
-  return tasks.filter((task) => task.dueTime && Number(task.dueTime) < dueTime);
+  const dueTime = new Date(now.getTime() + timeIntervalInSeconds);
+  return tasks.filter((task) => task.dueTime && task.dueTime < dueTime);
 };
 
 // Pass a freshly calculated deadline; saved task.transitiveDueTime is no longer maintained.
@@ -14,7 +14,7 @@ const isTaskDueIn = (
   now: Date,
   timeIntervalInSeconds: number
 ): boolean => {
-  const dueTime = now.setSeconds(now.getSeconds() + timeIntervalInSeconds);
+  const dueTime = now.getTime() + timeIntervalInSeconds*1000;
   if (task.transitiveDueTime === undefined) return false;
   return Number(task.transitiveDueTime) < dueTime;
 };
@@ -53,9 +53,7 @@ const convertDueDateNameToSeconds = (
 };
 
 const getFutureDate = (seconds: number): Date => {
-  const now = new Date();
-  now.setSeconds(now.getSeconds() + seconds);
-  return now;
+  return new Date(Date.now() + seconds*1000);
 };
 
 export {

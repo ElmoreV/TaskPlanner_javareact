@@ -31,9 +31,8 @@ const translateLastCompletedDatetime = (lastCompletionDatetime: Date) => {
 
 const translateTimeDifference = (dateTimeToCompare: Date) => {
   const now = new Date();
-  const compareTime = new Date(dateTimeToCompare);
   // TODO: this gives a ts error
-  let timeDeltaInSeconds = Math.floor((now - compareTime) / 1000);
+  let timeDeltaInSeconds = Math.floor((now - dateTimeToCompare) / 1000);
   console.log(timeDeltaInSeconds);
   let minutes = Math.floor(timeDeltaInSeconds / 60);
   let hours = Math.floor(timeDeltaInSeconds / 3600);
