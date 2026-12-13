@@ -243,7 +243,7 @@ const TaskContent = (props) => {
               {currentDueDateStr && (
                 <option value="default">{currentDueDateStr}</option>
               )}
-              <option value="none" disabled={!currentDueDateStr}>
+              <option value="none" disabled={!currentDueDateStr} selected>
                 {currentDueDateStr ? "Remove deadline" : "Due in:"}
               </option>
               <option value="2hrs">In 2 hours</option>
