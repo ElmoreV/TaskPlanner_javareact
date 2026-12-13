@@ -64,6 +64,10 @@ const getSetTaskFinishStatusV1 = (setTasks, tasks: V1_Task[], id) => {
 // For v1 data
 const getPlanTaskForWeekV1 = (setTasks, tasks, id) => {
   const planTaskForWeek = () => {
+    // Note: this function is superseded by
+    // planTaskForWeekV1Semipure
+    // and there it adds the newly planned task to the end of the list!
+    // that is intentional.
     let newTasks = [...tasks];
     const task_to_change = newTasks.find((task) => task.id === id);
     newTasks = newTasks.map((task) => {

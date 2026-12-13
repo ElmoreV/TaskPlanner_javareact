@@ -94,22 +94,20 @@ const setTaskFinishStatusV1Semipure = (
 };
 
 const planTaskForWeekV1Semipure = (tasks: V1_Task[], id: number) => {
+  const maxWeekOrderIndex = tasks.reduce(
+    (maxIndex, task) =>
+      task.thisWeek ? Math.max(maxIndex, task.weekOrderIndex) : maxIndex,
+    0
+  );
   return tasks.map((task) => {
     if (task.id === id) {
       return {
         ...task,
         thisWeek: true,
-        weekOrderIndex: 1,
+        weekOrderIndex: maxWeekOrderIndex + 1,
       };
     }
-    if (task.thisWeek) {
-      return {
-        ...task,
-        weekOrderIndex: task.weekOrderIndex + 1,
-      };
-    } else {
-      return task;
-    }
+    return task;
   });
 };
 
