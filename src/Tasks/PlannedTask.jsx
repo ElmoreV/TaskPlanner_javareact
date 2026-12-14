@@ -250,8 +250,8 @@ const PlannedTask = (props) => {
         toggleEdit={toggleEdit}
         topicPath={topicPath}
         deleteTask={deleteTask}
-        markTaskIrrelevant={markTaskIrrelevant}
-        markTaskImpossible={markTaskImpossible}
+        markTaskIrrelevant={setTaskFinishStatus && markTaskIrrelevant}
+        markTaskImpossible={setTaskFinishStatus && markTaskImpossible}
         taskFinishStatus={
           taskFinishStatus
             ? taskFinishStatus
